@@ -1,0 +1,15 @@
+# Settings of one computer and its owner: an address for reports, mail settings, paths.
+# Never committed.
+/.local/
+*.local.json
+*.local.ps1
+
+# Logs and reports of runs
+/logs/
+/reports/
+
+# Secrets, in case one is ever put in a file by mistake
+*.key
+*.pem
+.env
+.env.*
