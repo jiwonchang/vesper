@@ -1,69 +1,64 @@
 # Vesper
 
-An agent that works through a repository's issues while its owner is away.
+An agent that works through a repository's backlog while its maintainer is away.
 
-Vesper starts on a schedule, on the owner's own computer, picks up issues that have been marked safe for unattended work, and does them one at a time: in a branch of its own, tested, reviewed, and reported on. When the owner comes back there is a report of what was done, what is waiting for a decision, and what was handed on unfinished.
+Vesper starts on a schedule, on the maintainer's own computer, and takes up the issues that have been marked for it: features to build, improvements and changes to make, requests to answer, faults to fix, things to measure or read up. It does each in a branch of its own, verifies it, has it reviewed, and reports. When the maintainer comes back there is a report of what was done, what is waiting for a look or a decision, and what was handed on unfinished.
 
 **Status: designed, not yet built.** This repository holds the design and will hold the runner. Nothing here runs yet.
 
-## Why
+## What it is for
 
-Faults pile up, and checking fixes is not how the owner wants to spend the hours at the desk. Much of that work has a clear task and a clear test, and can be done unattended. The rest (anything that needs taste, judgement or a decision) cannot, and Vesper does not try: it prepares, and the owner decides.
+Most of a backlog is not hard to do; it is waiting for someone's hours. A good share of it has a clear task and a clear way to tell whether it is done, and can be done unattended. The rest needs taste, judgement or a decision, and Vesper does not pretend otherwise: there it prepares the ground, and the maintainer decides.
 
-## How it works
+So every piece of work ends in one of three ways, and the project says which kinds may end which way:
 
-**The tracker is GitHub Issues.** Labels say what Vesper may touch:
+| Ends as | Meaning | Typical work |
+|---|---|---|
+| **Done** | Verified, reviewed and merged without the maintainer | A small fix with a test that proves it; a measurement; a written finding |
+| **Prepared** | Built and verified as far as it can be, then left for the maintainer to look at and accept | A feature behind a setting that is off by default, with the evidence gathered and how to try it; anything a person has to see or hear |
+| **Handed back** | Not done; what was learned is written on the issue | The cause is unclear, the task turned out to need a decision, or time ran out |
 
-| Label | Meaning |
-|---|---|
-| `night-ok` | Safe to work on unattended: a clear task and a way to prove the result |
-| `needs-owner` | Needs the owner's judgement or decision. Vesper leaves it alone |
-| `needs-game-test`, or a project's own equivalent | Must be verified in the project's real environment before it can be merged |
-| `critical` | Taken first; the owner is told at once |
-| `in-progress` | Claimed by a session |
-| `ready-for-your-eye` | Prepared and waiting for the owner to look |
+A project can start narrow (fixes only, nothing merged) and widen as it comes to trust the results.
 
-**One run:**
+## How a run goes
 
-1. **Look.** Is Vesper switched on, is its window open, is the owner at work on the computer? If the owner is, yield.
-2. **Pick** the first open `night-ok` issue: critical ones, then work owed from an earlier run, then the oldest.
+1. **Look.** Is Vesper switched on, is its window open, is the maintainer at work on the computer? If so, yield.
+2. **Pick** the first open issue marked for it: critical ones, then work owed from an earlier run, then the oldest.
 3. **Claim** it on the issue, so that nothing else takes it.
 4. **Work** in a git worktree and branch of its own, under the project's own rules.
-5. **Verify** with the test the issue names. A fix that cannot be shown to work is not a fix.
+5. **Verify** in the way the project says. Work that cannot be shown to be right is not done.
 6. **Review** by a second, fresh agent.
-7. **Finish:** merge it (only a narrow class of change, and only where the project allows), or open a pull request for the owner, or write up what was found and let the issue go.
+7. **Finish** as done, prepared or handed back.
 8. **Report.**
 
-**The issue owns the work, not the agent.** A session does not last from one run to the next. Before its window closes Vesper pushes its branch and writes a handoff on the issue: what was tried, what was found, what was ruled out, and the exact next step. The next run reads that and continues. A claim lapses if it is not kept up, and an issue that resists several runs is handed back to the owner.
+**The issue holds the work, not the agent.** A session does not last from one run to the next. Before its window closes Vesper pushes its branch and writes a handoff on the issue: what was tried, what was found, what was ruled out, and the exact next step. The next run reads that and continues. A claim lapses if it is not kept up, work owed from one run comes first in the next, and an issue that resists several runs is handed back.
 
-**The owner comes first.**
+## The maintainer comes first
 
 - Vesper works only inside its window, and nothing of its is left running outside it. Work that could not finish in time is not started.
-- If the owner wants a shared resource Vesper is using, Vesper gives it up at once.
-- Vesper never rewrites history, never makes a release, and never works on an issue it was not given.
+- If the maintainer wants something Vesper is using (a test environment, a device, a port), Vesper gives it up at once.
+- Vesper never rewrites history, never makes a release, and never takes up an issue that was not marked for it.
+- What it may finish as "done" is whatever the project allows, and nothing at all until the maintainer has watched it work for a while.
 - A switch turns it on and off.
 
-**What it may merge is narrow, and comes after a trial.** At first Vesper merges nothing: it opens pull requests and the owner judges its work. After that, only small, verified, reviewed fixes to issues marked for it. Everything else waits for the owner.
+## How Vesper and a project understand each other
 
-**Work short of a merge.** Features mostly need the owner's eye. Vesper can still read and write things up, measure, write tests and tools, and build a decided feature behind a setting that is off by default, with the evidence gathered, for the owner to try and judge.
+Vesper knows nothing about any project, and a project is free to be as particular as it likes. They meet in a small contract, described in [docs/project-contract.md](docs/project-contract.md):
 
-## What a project provides
+- **A settings file in the project** (`vesper.yml`) saying which labels mean what, how to build and verify, what may be finished without the maintainer, and which of the project's documents are its rules.
+- **A few signals Vesper gives the project's own commands**: that the run is unattended, and the time it must be over by.
+- **A few answers those commands give back**: passed, failed, could not run now, gave way to the maintainer.
+- **A fixed shape for what is written on an issue**: the claim, the handoff, the result.
 
-Vesper is meant to work on more than one repository. A project says how it is to be treated in a settings file of its own:
+Everything else stays the project's own business: its tests, its locks on things only one session may use at a time, its rules about what must never be touched.
 
-- which labels mean what, and what may be merged without the owner;
-- how to build and test, and which tests need a resource that only one session can use at a time;
-- the project's rules, which Vesper follows as any session there would.
+## What stays on the maintainer's computer
 
-The project keeps what is particular to it (its tests, its locks, its rules). Vesper keeps what is the same everywhere: the schedule and its window, the switch, the claim and the handoff, the review, and the report.
-
-## What is on the owner's computer and never here
-
-The owner's address for reports, anything needed to send mail, and any other personal setting live on the owner's computer, in files this repository ignores.
+An address for reports, anything needed to send mail, and any other personal setting live on the maintainer's computer, in files this repository ignores. See "Keeping private things out".
 
 ## Keeping private things out
 
-This repository is public. Every commit is checked for personal, private and secret information before it is made (`tools/check-private.ps1`, run by the hooks in `.githooks`): email addresses, a person's home folder in a path, keys and tokens, files that hold settings or secrets, and anything on a list the owner keeps on their own computer. Turn the hooks on once in a clone:
+This repository is public. Every commit is checked for personal, private and secret information before it is made (`tools/check-private.ps1`, run by the hooks in `.githooks`): email addresses, a person's home folder in a path, keys and tokens, files that hold settings or secrets, and anything on a list the maintainer keeps on their own computer. Turn the hooks on once in a clone:
 
 ```
 git config core.hooksPath .githooks
@@ -75,5 +70,5 @@ git config user.email <id>+<login>@users.noreply.github.com
 1. The runner: the schedule, the window and its hard stop, the switch.
 2. The coordinator: pick, claim, hand over; one worker to begin with.
 3. The review and the report.
-4. A trial on one project, merging nothing.
-5. Merging for the narrow class; more than one worker at a time, with a queue for shared resources.
+4. A trial on one project, finishing nothing as "done".
+5. "Done" for a narrow class of work; more than one worker at a time, with a queue for things only one may use.

@@ -1,18 +1,24 @@
 # Vesper
 
-An agent that works through a repository's issues while its owner is away. The design is `README.md`. This repository is **public**.
+An agent that works through a repository's backlog while its maintainer is away. The design is `README.md`; how Vesper and a project understand each other is `docs/project-contract.md`. This repository is **public**, and Vesper is **general**: it must work for any project.
+
+Keep this file short. Detail belongs in the documents it points to.
 
 ## Hard rules
 
-1. **Nothing personal, private or secret is ever committed or pushed** (owner's instruction, 2026-12-01): no email address, name, home-folder path, telephone number or account detail of the owner or of anyone; no key, token or password; nothing private from any project Vesper works on (its code, its notes, its issues' contents). This covers files, commit messages, branch names, and the text of issues and pull requests.
-2. **Every commit is checked first.** The hooks in `.githooks` run `tools/check-private.ps1` on what is staged and on the message; turn them on once in each clone with `git config core.hooksPath .githooks`. If the hooks are not on, run the check by hand. Never commit with `--no-verify`. Before a push, run it over what is to be pushed: `pwsh -NoProfile -File tools/check-private.ps1 -Range origin/main..HEAD`.
-3. **Commits are signed with a no-reply address**, never a real one: `git config user.email <id>+<login>@users.noreply.github.com` in each clone. The check fails otherwise.
-4. **A person's settings stay on their computer:** an address for reports, mail settings, paths. They go in files this repository ignores (`.local/`, `*.local.json`), never in a tracked file, an example or a test.
-5. **If something private has been pushed, stop and tell the owner at once.** Deleting the file is not enough: it stays in the history, and a public repository may already have been copied.
-6. **Merge, delete a branch, or release only when the owner says to.**
+1. **Nothing personal, private or secret is ever committed or pushed**: no email address, name, home-folder path, telephone number or account detail of anyone; no key, token or password; nothing private from any project Vesper works on (its code, its notes, its issues' contents). Files, commit messages, branch names, issues and pull requests alike.
+2. **Every commit is checked first.** The hooks in `.githooks` run `tools/check-private.ps1`; turn them on once in each clone with `git config core.hooksPath .githooks`. Where they are not on, run the check by hand. Never commit with `--no-verify`. Before a push: `pwsh -NoProfile -File tools/check-private.ps1 -Range origin/main..HEAD`.
+3. **Commits are signed with a no-reply address**: `git config user.email <id>+<login>@users.noreply.github.com` in each clone. The check fails otherwise.
+4. **If something private has been pushed, stop and tell the maintainer at once.** It stays in the history; deleting the file is not enough.
+5. **Merge, delete a branch, or release only when the maintainer says to.** One standing permission: a worktree and its branch are cleared away once their work is merged and nothing is left in them.
+6. **Other sessions may be working here.** Unless this folder is on a clean, current `main`, leave it untouched and work in a git worktree of your own. Commit only the files you changed, by name; never "add everything".
+7. **Nothing particular to one project goes into Vesper.** No project's name, tools, labels or rules in the code or the documents; what differs between projects goes in the contract and in that project's own `vesper.yml`. A person's settings (an address for reports, mail settings, paths) go in files this repository ignores.
 
 ## How work is done
 
-- One item of work, one branch, one pull request. If this folder is not on a clean, current `main`, another session is working here: leave it and work in a git worktree of your own. Commit only the files you changed, by name.
-- Write for a stranger: this is read by people who know nothing of the owner or the owner's projects. Describe a project Vesper works on only in general terms.
-- Say what was tested and what was not.
+- One item of work, one branch, one pull request. Retarget a stacked pull request to `main` before its base branch is deleted.
+- Verify a change by running it before calling it done. Say what was tested and what was not; a result reasoned out and not measured is said to be so.
+- When a problem is solved in a way that was not obvious, record the approaches weighed and the one taken, in the same change.
+- Every pull request adds a line under "Unreleased" in `CHANGELOG.md`, once there is one. A release is made only when the maintainer says to. Versions are `MAJOR.MINOR.PATCH`: MINOR when a release adds anything a user would notice, PATCH when it only fixes; the number records order, not size.
+- A change to the contract changes what every project must write: say so in the pull request, and raise the contract's number when an existing `vesper.yml` would stop working.
+- Write for a stranger. "The maintainer" is the person a repository belongs to; describe any project Vesper works on only in general terms.
