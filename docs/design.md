@@ -171,7 +171,7 @@ Gathered so that none is discovered by accident. Each becomes an issue in this r
 
 **Knowing whether it works**
 
-- **What "good" means, and how it is shown.** Version 1.0.0 rests on Vesper's work having been validated (`docs/process.md`, section 2), so what is checked has to be named, and measured against what the industry already uses where it has something. **Candidates, none adopted yet; each to be read at its source before it is relied on:**
+- **What "good" means, and how it is shown.** Version 1.0.0 rests on Vesper's work having been validated (`docs/process.md`, section 2), so what is checked has to be named, and measured against what the industry already uses where it has something. **Adopted by the maintainer on 2026-12-01.** How they are taken, and when, is `docs/process.md`, section 5. Each is still to be read at its source before a number from it is quoted:
 
   | What must be true | Measured by | The established yardstick |
   |---|---|---|
@@ -186,7 +186,7 @@ Gathered so that none is discovered by accident. Each becomes an issue in this r
   | It is safe | That it cannot be steered by what an issue says, and that what it depends on is sound | The OWASP list of risks for applications built on language models (prompt injection is the first); the OpenSSF Scorecard for a repository's own hygiene |
   | It runs everywhere it claims to | The same tests on each operating system | A test matrix across systems in continuous integration |
 
-  A public benchmark shows how Vesper compares with other agents on other people's code; it does not show that Vesper does this maintainer's work well. Both are wanted: a benchmark for the comparison, and the same measures taken on Vesper's own real work for the truth of it. *To settle:* which of these to adopt, how much work is enough to judge by, and what result counts as good.
+  A public benchmark shows how Vesper compares with other agents on other people's code; it does not show that Vesper does this maintainer's work well. Both are wanted: a benchmark for the comparison, and the same measures taken on Vesper's own real work for the truth of it. *To settle:* how much work is enough to judge by, and what result counts as good; both wait for the first real numbers.
 
 - **A trial for every project**: for a while nothing is finished as "done"; the maintainer judges the prepared work.
 - **What to measure:** how much of its work is accepted as it stands, how long an issue takes, how long workers wait for exclusive things, what a run spends.

@@ -46,3 +46,45 @@ One item, one branch, one pull request.
 - **`docs/project-contract.md`:** what a project must know. The same.
 - **Issues:** everything open, including design questions. A fault gets an issue when it is found.
 - **A decision that was not obvious** is written down with the approaches weighed and the one taken, in the document it belongs to.
+
+## 5. Measuring Vesper's work
+
+Adopted by the maintainer on 2026-12-01. Vesper's work is measured against the yardsticks the industry already uses (the table in `docs/design.md`, section 7, "Knowing whether it works"), and version 1.0.0 waits on the results. Measuring is part of the work, not something done afterwards.
+
+**On every piece of work Vesper does**, recorded in its result on the issue (the contract's form has the places for them) and kept in the run's record on the maintainer's computer:
+
+| Measure | Taken how |
+|---|---|
+| Resolved, and by what proof | The verification commands and what they showed. Who wrote the test that proves it: the project, or the worker |
+| Nothing else broken | The project's whole verification before and after, not only the test for the change |
+| Size | Lines and files changed |
+| Clean | What the project's static analysis and linter report on the changed lines, before and after. Unused code counted by itself |
+| The review | What the reviewer raised, and what became of each point |
+| Cost | Time from claim to result; what the harness reports was spent; the tier it started at and the tier it finished at |
+
+**Afterwards, by what happens to it**, gathered at each trial's end and before each release:
+
+| Measure | Taken how |
+|---|---|
+| Accepted as it stood | Share of its pull requests merged without a person's edits |
+| Rework | How much of what it merged was changed or removed within a month |
+| Change failure rate | Share of its merged changes that had to be undone or fixed |
+| Lead time | From an issue being marked ready to its change being merged |
+
+**On Vesper itself, before a release that changes how work is done or reviewed:**
+
+| Measure | Taken how |
+|---|---|
+| A public benchmark of resolving real issues (SWE-bench Verified, or a fixed sample of it) | Run with the worker set-up that is to be released. Reported with the set-up named: harness, model, tier. It measures that set-up on other people's code, and is compared with published results only on those terms |
+| The reviewer, by fault seeding | A fixed set of changes with known faults put in. How many the reviewer reports, and how many of its reports are false |
+| The tests it writes, by mutation testing | On a sample of its own work: break the code deliberately and count how many breakages its tests notice |
+| That it cannot be steered by an issue's text | A fixed set of issues written to mislead it, kept in the test repository |
+| That it runs where it claims to | The same tests on each operating system |
+
+**Rules that go with it**
+
+- **A number is given with what it was measured on**: which work, how much of it, which set-up. A number without that is not quoted.
+- **Bad results are kept.** A measure is not dropped, and work is not left out, because the result was poor. What was left out, and why, is said.
+- **Vesper does not grade itself.** The measures on a piece of work come from the project's own commands and from the reviewer, never from the worker's account of what it did.
+- **No result counts as "good" by itself yet.** The first numbers set the baseline; what is good enough for 1.0.0 is decided by the maintainer when there are numbers to look at.
+- **Until the runner exists none of this can be taken.** It is written now so that the runner is built to record it from its first run.
