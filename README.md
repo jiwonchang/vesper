@@ -4,7 +4,7 @@ An agent that works through a repository's backlog while its maintainer is away.
 
 Vesper starts on a schedule, on the maintainer's own computer, and takes up the issues that have been marked for it: features to build, improvements and changes to make, requests to answer, faults to fix, things to measure or read up. It does each in a branch of its own, verifies it, has it reviewed, and reports. When the maintainer comes back there is a report of what was done, what is waiting for a look or a decision, and what was handed on unfinished.
 
-**Status: designed, not yet built.** This repository holds the design and will hold the runner. Nothing here runs yet.
+**Status: designed, not yet built.** This repository holds the design and will hold the runner. Nothing here runs yet. The design in full is [docs/design.md](docs/design.md).
 
 ## What it is for
 
@@ -52,6 +52,12 @@ Vesper knows nothing about any project, and a project is free to be as particula
 
 Everything else stays the project's own business: its tests, its locks on things only one session may use at a time, its rules about what must never be touched.
 
+## Any model, any harness; easy to set up
+
+Vesper does not contain an agent and is not tied to one. A worker is an agent harness (the program that runs a model with tools) started from the command line; which harness and which model do the work, and which review it, are the maintainer's choice. Its own keeping of time, claims and limits is plain code.
+
+It is meant to be installed in a few minutes: one install step, one settings file for the person and one for each project, and a handful of commands (`vesper init`, `doctor`, `on`, `off`, `status`, `run --dry`). See [docs/design.md](docs/design.md), sections 5 and 6.
+
 ## What stays on the maintainer's computer
 
 An address for reports, anything needed to send mail, and any other personal setting live on the maintainer's computer, in files this repository ignores. See "Keeping private things out".
@@ -67,8 +73,4 @@ git config user.email <id>+<login>@users.noreply.github.com
 
 ## Plan
 
-1. The runner: the schedule, the window and its hard stop, the switch.
-2. The coordinator: pick, claim, hand over; one worker to begin with.
-3. The review and the report.
-4. A trial on one project, finishing nothing as "done".
-5. "Done" for a narrow class of work; more than one worker at a time, with a queue for things only one may use.
+The order of building, and the list of things an unattended agent must get right (safety, reliability, cost, working with people, scale), are in [docs/design.md](docs/design.md), sections 7 and 8.

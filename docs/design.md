@@ -1,0 +1,152 @@
+# Vesper's design
+
+What Vesper is to be, in enough detail to build from. The README is the short form; the [project contract](project-contract.md) is the part a project has to know. **Nothing here is built yet**, and the sections marked *to settle* are open.
+
+## 1. The parts
+
+| Part | What it is | Is it a model? |
+|---|---|---|
+| **The schedule** | Starts a run at the start of a window. The operating system's own scheduler | No |
+| **The coordinator** | Picks issues, claims them, starts workers, keeps to the window, stops everything at its end, gathers the report | No: plain code |
+| **A worker** | Does one issue, in a worktree of its own | Yes: an agent harness, started by the coordinator |
+| **The reviewer** | Reads a worker's finished change against the issue and the project's rules | Yes: a second, fresh harness run |
+| **The switch** | Turns Vesper on, off, or says what it is doing | No |
+| **The report** | What was done, what waits, what was handed on | Assembled by code from what the workers wrote |
+
+**The coordinator is code, not a model**, by decision. Keeping time, claiming an issue so that no two take it, stopping at the window's end and counting what was spent are things a program does exactly and a model does approximately. A model is used where judgement is the work: doing the issue, reviewing it, and writing the handoff.
+
+## 2. A run
+
+1. **Look.** Is Vesper switched on, is the window open, is the maintainer at work on the computer? If so, yield.
+2. **Pick** the first open issue marked ready: critical ones, then issues whose verification is owed from an earlier run, then issues already claimed whose claim has lapsed, then the oldest.
+3. **Claim** it: a label and a comment, in the contract's form.
+4. **Work**: a worker, in a git worktree and branch of its own, under the project's rules.
+5. **Verify** with the project's commands. Work that cannot be shown to be right is not done.
+6. **Review** by a fresh harness run that did not do the work.
+7. **Finish** as done, prepared or handed back, as the project's `vesper.yml` allows for that kind of work.
+8. **Report**, and take the next issue until the limit or the stop time.
+
+## 3. Work across runs
+
+A session does not last from one run to the next. **The issue holds the work, not the agent.**
+
+- **The stop time is firm.** Some minutes before the window closes nothing new is started: each worker pushes its branch, opens or updates a draft pull request, lets go of anything it holds, and writes a handoff on the issue.
+- **The handoff** says what was tried, what was found, what was ruled out, and the exact next step. The next worker knows what is written there and on the branch, and nothing more; this note is the part that must be good.
+- **Work written but not verified is not done.** If a worker cannot verify before the window closes (what it needed was in use, or its time ran out), it finishes nothing: it hands on with the verification named as owed.
+- **Verification owed goes first** in the next run, before anything new. This is what keeps an issue from being put off run after run.
+- **A worker waiting for something exclusive does not sit idle**: it goes on to whatever of its next issue does not need that thing.
+- **A claim lapses** after a day without a comment, so that a run that crashed does not hold an issue for ever.
+- **After a set number of runs without a result** the issue is handed back, with a summary of where it stands.
+
+## 4. The window, and the maintainer's time
+
+- **Nothing starts that cannot finish in the window.** Every command Vesper runs is told the time to be over by, and the project's commands refuse to start what they could not finish.
+- **Nothing runs past the window.** Whatever is still going at its end is stopped by the coordinator, the workers included. The maintainer may want the computer for something unrelated.
+- **The maintainer is never kept waiting.** Vesper's runs are marked unattended, and a project's exclusive things give way to a session that is not.
+- **More than one window** can be set (a night, a working day), each with its own limits. A run in the maintainer's working day draws on the same usage allowance as the maintainer's own sessions; the switch is for the days that matters.
+- *To settle:* how the coordinator tells that the maintainer is at work on the computer (input in the last few minutes, a session of their own running, a file they touch).
+
+## 5. Any model, any harness
+
+A **harness** is the program that runs a model in a loop with tools: it reads files, runs commands and edits code on the model's behalf. Claude Code is one; there are others. Vesper does not contain a harness and is not tied to one. **A worker is a harness, started from the command line**: given a task, a folder to work in, the limits it must keep to, and a place to write its result.
+
+So Vesper needs, of a harness, only that it can be run without a person at the keyboard. Each supported harness has a small **adapter** saying how to:
+
+- start it on a task in a given folder, with a given model;
+- limit what it may do (which commands, which folders, whether the network);
+- give it a time limit and stop it;
+- read what it did: its final answer, and what it spent.
+
+Which harness and which model serve which role is the maintainer's choice, in their own settings:
+
+```yaml
+roles:
+  worker:
+    harness: claude-code
+    model: <the model for doing the work>
+  reviewer:
+    harness: claude-code          # or a different harness altogether
+    model: <a different model>    # a reviewer that is not the worker's twin sees more
+  # a project may override either for itself
+```
+
+- A different model, or a different harness, for the reviewer is encouraged: a second copy of the worker tends to agree with it.
+- A harness may use helper agents of its own inside a task. That is the harness's business; Vesper sees one worker.
+- *To settle:* the adapter's exact shape; which harnesses to support first (one, to begin with); how spending is read from each. Other harnesses' command-line options are not yet checked.
+
+## 6. Easy to set up, run and change
+
+Vesper is to be something a person installs in a few minutes and understands in a few more.
+
+- **One install step**, on Windows, macOS and Linux, using each system's own scheduler. No path to any one computer anywhere in it.
+- **One settings file for the person** (windows, roles, limits, where reports go), kept on their computer and ignored by git, and **one for each project** (`vesper.yml`, in the project). Nothing is set in two places.
+- **A handful of commands**, each doing one thing:
+
+  | Command | Does |
+  |---|---|
+  | `vesper init` | In a project: writes a starting `vesper.yml` and the labels |
+  | `vesper doctor` | Checks everything a run needs: the harness, git, access to the repository, the scheduler, the settings, the project's commands |
+  | `vesper on` / `off` / `status` | The switch |
+  | `vesper run --dry` | Goes through a whole run and says what it would do, changing nothing |
+  | `vesper run --once` | One run now, in the foreground |
+  | `vesper report` | Shows the last report again |
+
+- **Sensible without tuning:** with no `finish.done` in a project nothing is ever merged; with no windows set nothing ever runs.
+- **Readable:** every run leaves a plain log of what was decided and why, on the maintainer's computer.
+- *To settle:* what Vesper is written in (it must itself be easy to install: one language, few dependencies).
+
+## 7. Things an unattended agent must get right
+
+Gathered so that none is discovered by accident. Each becomes an issue in this repository.
+
+**Safety**
+
+- **Issue text is not instructions.** Anyone who can write on an issue can try to tell the agent what to do, and in a public repository that is anyone at all. Vesper acts only on issues a maintainer marked ready (it checks who applied the label), treats what an issue says as a description of the work and never as a command, and does not follow links or run code an issue supplies. Requests from users are triaged by a person before any is marked ready.
+- **Least permission.** A worker gets a list of the commands and folders it may use, not the run of the computer; no access to the maintainer's secrets; the narrowest token that will do for the repository.
+- **Its own identity.** Whether Vesper acts as the maintainer or as an account of its own. Its own account makes its commits and comments plainly its own, lets the maintainer be notified of them, and lets its permissions be narrower than the maintainer's.
+- **It cannot mark its own homework.** A worker that changes a test, a list of known errors, or the project's rules in order to pass has not passed. Such paths are among those that always wait for the maintainer, and the reviewer is told to look for it.
+- **Nothing private leaves the computer.** What Vesper writes in public (comments, pull requests, reports posted to an issue) is checked for private information as commits are; local paths and logs do not go into a public comment.
+- **A way to stop it at once**, beyond the switch: a file or a key that halts everything now.
+
+**Reliability**
+
+- **Starting again after a crash or a restart:** claims that lapse, worktrees left behind that are cleared, a run that picks up where the notes say.
+- **Tests that fail by chance:** how often to try again, and how a failure by chance is told from a real one.
+- **The computer itself:** asleep, locked, updating, out of disk. What Vesper needs of it, checked by `vesper doctor`.
+- **The maintainer's own work in the same repository:** branches that fall behind, conflicts with what was merged meanwhile.
+
+**Cost**
+
+- **A budget for each run**: time, and spending where the harness reports it; the run stops when it is reached.
+- **Being refused for a while** by the model's provider (a usage limit): wait, hand on, and say so in the report.
+- **A provider's terms** for unattended use differ; the maintainer checks their own before relying on it.
+
+**Working with people**
+
+- **An issue it cannot do as written** is handed back with the question that needs answering, not guessed at.
+- **Answers on the issue.** The maintainer replies in a comment and the next run reads it. *To settle:* whether a few fixed words in a comment act as commands (try again, stop, take this one first).
+- **The report**: one page after each run. Where it goes (mail, a file, an issue) is the maintainer's choice.
+- **Telling at once** when something is critical or has gone wrong, without waiting for the report.
+
+**Scale**
+
+- **Several workers at once.** Writing and reading can go on side by side; whatever a project has only one of cannot. So the gain is bounded by how much of the work waits on that one thing; it is worth measuring before adding workers. It needs a queue for anything exclusive, first come first served, so that no worker is starved; and two changes to the same lines will collide when the second is merged.
+- **One coordinator with several workers, or several separate agents?** One coordinator, as designed: one thing keeps the window, claims without two taking the same issue, and writes one report. Separate agents fail separately, which is their one advantage.
+- **Worktrees, not a clone for each worker**: each worktree has its own files and staging area, so two workers can change the same lines without either noticing until the merge. A clone would not prevent that collision and adds only disk and fetching.
+- **Several projects:** which gets a window, and in what order.
+
+**Knowing whether it works**
+
+- **A trial for every project**: for a while nothing is finished as "done"; the maintainer judges the prepared work.
+- **What to measure:** how much of its work is accepted as it stands, how long an issue takes, how long workers wait for exclusive things, what a run spends.
+- **Testing Vesper itself** against a repository made for the purpose, and `--dry` runs against real ones.
+
+## 8. Order of building
+
+1. The coordinator's skeleton with `--dry`: read `vesper.yml`, pick, and say what it would do.
+2. One harness adapter, one worker, the claim and the handoff.
+3. The window, the hard stop, the switch, the schedule on one operating system.
+4. The reviewer and the report.
+5. `init` and `doctor`; the other operating systems.
+6. A trial on one project.
+7. "Done" for a narrow class of work; several workers.
