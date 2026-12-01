@@ -171,6 +171,8 @@ Gathered so that none is discovered by accident. Each becomes an issue in this r
 
 **Knowing whether it works**
 
+- **What "good" means, and how it is shown.** Version 1.0.0 rests on Vesper's work having been validated (`docs/process.md`, section 2), so what is checked has to be named: that the result does what the issue asked; that nothing else was broken; that nothing was left that is not used; that the change is no larger than the task; that the review found what a careful person would. *To settle:* how each is measured, and over how much work.
+
 - **A trial for every project**: for a while nothing is finished as "done"; the maintainer judges the prepared work.
 - **What to measure:** how much of its work is accepted as it stands, how long an issue takes, how long workers wait for exclusive things, what a run spends.
 - **Testing Vesper itself** against a repository made for the purpose, and `--dry` runs against real ones.

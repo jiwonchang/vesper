@@ -16,7 +16,13 @@ One item, one branch, one pull request.
 
 `MAJOR.MINOR.PATCH`, each a whole number that may pass 9.
 
-- **MAJOR** is 0 until Vesper is fit for other people to rely on. **1.0.0** is the first such version: it installs in one step, has run unattended on a real project through a trial, and finishes a narrow class of work as "done" there. *(Proposed; the maintainer to confirm.)*
+- **MAJOR** is 0 until Vesper is fit for other people to rely on. **1.0.0** is the first such version. As the maintainer sees it now (2026-12-01; not final, and to be made exact as it comes nearer):
+  - **Its work has been shown to be good.** It produces what was asked for (features, improvements, changes and fixes alike) effectively, accurately and efficiently, and this has been validated on real work, not assumed.
+  - **Its review is good**: it catches what a careful person would.
+  - **What it leaves behind is clean**: no slop, no broken code, no unused code.
+  - **The question of several workers at once is settled**, one way or the other.
+  - **It is very easy to distribute and to set up, and runs on every operating system and environment** it is meant for.
+  - More features than are designed today will have been added on the way.
 - **MINOR** goes up when a release adds anything a user would notice, however small or large. PATCH returns to 0.
 - **PATCH** goes up when a release only fixes things.
 - The number records order, not size. Size is told by the release's name and notes.

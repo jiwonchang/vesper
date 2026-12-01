@@ -13,7 +13,7 @@ What each release of Vesper contains, newest first, and above them what has been
 - Any model and any harness; tiers, so that the strongest model is kept for the work that needs it.
 - Settings in three layers: what Vesper ships with (`config/defaults.yml`), a maintainer's own, never shared (`config/settings.example.yml` to start from), and a project's.
 - A check at every commit that nothing personal, private or secret goes in (`tools/check-private.ps1`).
-- How Vesper itself is developed, versioned and released (`docs/process.md`).
+- How Vesper itself is developed, versioned and released, and what version 1.0.0 will mean (`docs/process.md`).
 
 ---
 
