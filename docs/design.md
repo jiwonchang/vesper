@@ -171,7 +171,22 @@ Gathered so that none is discovered by accident. Each becomes an issue in this r
 
 **Knowing whether it works**
 
-- **What "good" means, and how it is shown.** Version 1.0.0 rests on Vesper's work having been validated (`docs/process.md`, section 2), so what is checked has to be named: that the result does what the issue asked; that nothing else was broken; that nothing was left that is not used; that the change is no larger than the task; that the review found what a careful person would. *To settle:* how each is measured, and over how much work.
+- **What "good" means, and how it is shown.** Version 1.0.0 rests on Vesper's work having been validated (`docs/process.md`, section 2), so what is checked has to be named, and measured against what the industry already uses where it has something. **Candidates, none adopted yet; each to be read at its source before it is relied on:**
+
+  | What must be true | Measured by | The established yardstick |
+  |---|---|---|
+  | The result does what the issue asked | Share of issues resolved, judged by tests the worker did not write or see | SWE-bench, and its human-checked subset SWE-bench Verified: real issues from real repositories, each judged by the tests that the real fix made pass |
+  | Nothing else was broken | Tests that passed before still pass; how often a merged change has to be undone or fixed | The "pass-to-pass" tests of SWE-bench; **change failure rate**, one of the four DORA measures |
+  | The work is accepted as it stands | Share of pull requests merged without a person's edits; how much is rewritten soon after merging | Merge rate and **rework** (churn) as used in studies of machine-written code |
+  | Nothing unused or sloppy is left | Static analysis on the lines changed: unused code, duplication, complexity, the linter's findings | A "quality gate on new code", as static-analysis services apply it: the change must not add findings |
+  | The tests mean something | Whether the tests would notice if the change were wrong | **Mutation testing**: deliberately break the code and count how many breakages the tests catch |
+  | The change is no larger than the task | Lines and files changed, against comparable human changes | The long-standing finding from studies of code review that small changes are reviewed better and fail less |
+  | The review finds what a careful person would | Seed known faults into changes and count how many the reviewer reports, and how many of its reports are false | Fault seeding; precision and recall, as research on automated code review reports them |
+  | It is efficient | Time and cost for each resolved issue; **lead time for changes** (a DORA measure) | DORA; cost per resolved task, as benchmark leaderboards for agents report |
+  | It is safe | That it cannot be steered by what an issue says, and that what it depends on is sound | The OWASP list of risks for applications built on language models (prompt injection is the first); the OpenSSF Scorecard for a repository's own hygiene |
+  | It runs everywhere it claims to | The same tests on each operating system | A test matrix across systems in continuous integration |
+
+  A public benchmark shows how Vesper compares with other agents on other people's code; it does not show that Vesper does this maintainer's work well. Both are wanted: a benchmark for the comparison, and the same measures taken on Vesper's own real work for the truth of it. *To settle:* which of these to adopt, how much work is enough to judge by, and what result counts as good.
 
 - **A trial for every project**: for a while nothing is finished as "done"; the maintainer judges the prepared work.
 - **What to measure:** how much of its work is accepted as it stands, how long an issue takes, how long workers wait for exclusive things, what a run spends.
