@@ -57,7 +57,7 @@ So Vesper needs, of a harness, only that it can be run without a person at the k
 - give it a time limit and stop it;
 - read what it did: its final answer, and what it spent.
 
-Which harness and which model serve which role is the maintainer's choice, in their own settings:
+Which harness and which model serve which role comes from the settings (section 6): Vesper ships with a general choice in `config/defaults.yml`, and a maintainer replaces any of it in their own file. In outline:
 
 ```yaml
 roles:
@@ -104,7 +104,16 @@ Both together are what keeps the strongest model for the work that needs it: Ves
 Vesper is to be something a person installs in a few minutes and understands in a few more.
 
 - **One install step**, on Windows, macOS and Linux, using each system's own scheduler. No path to any one computer anywhere in it.
-- **One settings file for the person** (windows, roles, limits, where reports go), kept on their computer and ignored by git, and **one for each project** (`vesper.yml`, in the project). Nothing is set in two places.
+- **Settings in three layers**, each laid over the one before, so that nothing is set in two places and nothing personal is ever shared:
+
+  | Layer | File | Who has it | Holds |
+  |---|---|---|---|
+  | 1. As it comes | `config/defaults.yml`, in this repository | Everyone | Which model each tier means, the roles, the helpers, the limits, the safety settings. Nothing about any person, computer or project |
+  | 2. The maintainer's own | A file on their computer, in their settings folder; never committed | That person only | What is theirs alone (where reports go, how mail is sent, when the computer is free, which repositories) and any choice of theirs that differs from layer 1 |
+  | 3. A project's | `vesper.yml`, in the project | Whoever has the project | The contract, and the few settings a project may set for itself (marked in `defaults.yml`) |
+
+  A key given in a later layer replaces the same key in an earlier one; a file gives only what it changes. `config/settings.example.yml` is a made-up copy of layer 2 to start from.
+- **What is personal can only be given in layer 2.** An address, mail settings, windows and paths found in `defaults.yml` or in a project's file are refused, and `vesper doctor` says so; the check run at every commit would stop an address in any case.
 - **A handful of commands**, each doing one thing:
 
   | Command | Does |

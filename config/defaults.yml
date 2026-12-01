@@ -1,0 +1,59 @@
+# Vesper's settings as they come. Everyone gets this file; it holds nothing about any one
+# person, computer or project.
+#
+# Three files are read, each laid over the one before:
+#   1. this one                                   (shipped with Vesper)
+#   2. the maintainer's own settings              (on their computer only; see settings.example.yml)
+#   3. a project's vesper.yml, for the few things a project may set for itself (marked below)
+#
+# A key given in a later file replaces the same key here; anything not given stays as it is.
+# Nothing reads this yet: it is the agreed form for when the runner is built.
+
+settings: 1
+
+# --- Which model does what ------------------------------------------------------------------
+# A tier is how much model a piece of work is started on. Model names are the harness's own
+# short names, so that they follow the harness as its models change.
+tiers:
+  light:    { harness: claude-code, model: haiku }     # a lookup, a measurement, a mechanical change
+  standard: { harness: claude-code, model: sonnet }    # a contained fix or change with a clear test
+  heavy:    { harness: claude-code, model: opus }      # work across several parts; a subtle cause
+  hardest:  { harness: claude-code, model: opus }      # what the others handed back
+
+roles:
+  worker:
+    tier: standard            # where a piece of work starts when nothing says otherwise  [a project may set this]
+    goes-up-a-tier: true      # work a tier could not finish is tried one tier higher next time
+  reviewer:
+    tier: heavy               # the review is not made cheaper with the work
+    # A different harness or model from the worker's is better; set one in your own settings.
+
+# Helper agents inside a task, for harnesses that have them: small models for the reading.
+helpers:
+  lookup:  { model: haiku }   # find something in the code; read a long file and report
+  explore: { model: sonnet }  # work out how a part of the code fits together
+
+# --- How much, and when ---------------------------------------------------------------------
+windows: []                   # none: Vesper never runs until the maintainer sets one
+
+limits:
+  issues-per-run: 3           # [a project may set this]
+  runs-before-handing-back: 3 # [a project may set this]
+  stop-new-work-before-end: 20m
+  claim-lapses-after: 24h
+  minutes-per-issue: 90
+
+# --- What is finished without the maintainer -------------------------------------------------
+finish:
+  trial: true                 # nothing is merged by Vesper until a project says otherwise  [a project may set this]
+
+# --- The report -----------------------------------------------------------------------------
+report:
+  keep: file                  # always written to a file on the maintainer's computer
+  send: none                  # none | mail | issue. Where to, and how, are personal: set them in your own settings
+
+# --- Safety ---------------------------------------------------------------------------------
+safety:
+  act-only-on-labels-from: maintainers   # who must have marked an issue ready
+  network: allowed-list                  # a worker reaches only what its task needs
+  check-public-text: true                # what Vesper writes in public is checked for private information

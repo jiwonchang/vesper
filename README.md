@@ -56,7 +56,7 @@ Everything else stays the project's own business: its tests, its locks on things
 
 Vesper does not contain an agent and is not tied to one. A worker is an agent harness (the program that runs a model with tools) started from the command line; which harness and which model do the work, and which review it, are the maintainer's choice. Its own keeping of time, claims and limits is plain code.
 
-It is meant to be installed in a few minutes: one install step, one settings file for the person and one for each project, and a handful of commands (`vesper init`, `doctor`, `on`, `off`, `status`, `run --dry`). See [docs/design.md](docs/design.md), sections 5 and 6.
+Its settings come in three layers: the ones it ships with (`config/defaults.yml`), a maintainer's own on their computer, which are never shared, and a project's `vesper.yml`. It is meant to be installed in a few minutes: one install step and a handful of commands (`vesper init`, `doctor`, `on`, `off`, `status`, `run --dry`). See [docs/design.md](docs/design.md), sections 5 and 6.
 
 ## What stays on the maintainer's computer
 

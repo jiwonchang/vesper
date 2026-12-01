@@ -1,0 +1,50 @@
+# Your own settings for Vesper: a starting point to copy.
+#
+# Copy this to your computer's settings folder and change it there. It is read after
+# config/defaults.yml, and anything you give replaces the same key there. Give only what you
+# want to change.
+#
+#   Windows:        %APPDATA%\vesper\settings.yml
+#   macOS, Linux:   ~/.config/vesper/settings.yml
+#   or anywhere, with the environment variable VESPER_SETTINGS pointing at it
+#
+# YOUR COPY IS NEVER COMMITTED. It holds things that are yours alone: where reports go, how
+# mail is sent, when your computer is free. The values below are made up.
+
+settings: 1
+
+# --- Yours alone: these have no place in defaults.yml or in any project ----------------------
+report:
+  send: mail
+  to: you@example.com
+  mail:
+    server: smtp.example.com
+    port: 587
+    user: you@example.com
+    password-from: credential-store     # never the password itself; the name it is kept under
+
+windows:
+  - name: night
+    days: [mon, tue, wed, thu, fri, sat, sun]
+    from: "02:00"
+    until: "08:00"
+  - name: working-day
+    days: [mon, tue, wed, thu, fri]
+    from: "09:30"
+    until: "17:00"
+    on: false                           # set up, and switched off until wanted
+
+projects:
+  - path: /path/to/a/repository         # each repository Vesper may work on, on this computer
+    windows: [night]
+
+# --- Your choices, replacing the ones in defaults.yml ----------------------------------------
+tiers:
+  hardest: { harness: claude-code, model: <the strongest model you have> }
+
+roles:
+  worker:   { tier: heavy }
+  reviewer: { harness: <another harness>, model: <another model>, effort: high }
+
+limits:
+  issues-per-run: 2
