@@ -1,6 +1,6 @@
 # Vesper
 
-An agent that works through a repository's backlog while its maintainer is away. The design is `README.md`; how Vesper and a project understand each other is `docs/project-contract.md`. This repository is **public**, and Vesper is **general**: it must work for any project.
+An agent that works through a repository's backlog while its maintainer is away. The design is `README.md` and `docs/design.md`; how Vesper and a project understand each other is `docs/project-contract.md`; how Vesper itself is developed and released is `docs/process.md` (read it before opening a pull request or releasing). This repository is **public**, and Vesper is **general**: it must work for any project.
 
 Keep this file short. Detail belongs in the documents it points to.
 
@@ -19,6 +19,6 @@ Keep this file short. Detail belongs in the documents it points to.
 - One item of work, one branch, one pull request. Retarget a stacked pull request to `main` before its base branch is deleted.
 - Verify a change by running it before calling it done. Say what was tested and what was not; a result reasoned out and not measured is said to be so.
 - When a problem is solved in a way that was not obvious, record the approaches weighed and the one taken, in the same change.
-- Every pull request adds a line under "Unreleased" in `CHANGELOG.md`, once there is one. A release is made only when the maintainer says to. Versions are `MAJOR.MINOR.PATCH`: MINOR when a release adds anything a user would notice, PATCH when it only fixes; the number records order, not size.
+- Every pull request adds a line under "Unreleased" in `CHANGELOG.md`. A release is made only when the maintainer says to. Versions, stages and releases follow `docs/process.md`.
 - A change to the contract changes what every project must write: say so in the pull request, and raise the contract's number when an existing `vesper.yml` would stop working.
 - Write for a stranger. "The maintainer" is the person a repository belongs to; describe any project Vesper works on only in general terms.

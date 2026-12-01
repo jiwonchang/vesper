@@ -1,0 +1,19 @@
+# Release notes
+
+What each release of Vesper contains, newest first, and above them what has been merged since the last one. How versions and releases work is in [docs/process.md](docs/process.md).
+
+**Stage: pre-alpha.** Vesper is designed and not yet built. Nothing here runs.
+
+---
+
+## Unreleased
+
+- The design: what Vesper is, how a run goes, how work is carried from one run to the next, and that the maintainer comes first (`README.md`, `docs/design.md`).
+- The contract between Vesper and a project: `vesper.yml`, the signals each gives the other, and what is written on an issue (`docs/project-contract.md`).
+- Any model and any harness; tiers, so that the strongest model is kept for the work that needs it.
+- A check at every commit that nothing personal, private or secret goes in (`tools/check-private.ps1`).
+- How Vesper itself is developed, versioned and released (`docs/process.md`).
+
+---
+
+No release has been made yet.

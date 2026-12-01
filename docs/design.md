@@ -71,8 +71,33 @@ roles:
 ```
 
 - A different model, or a different harness, for the reviewer is encouraged: a second copy of the worker tends to agree with it.
-- A harness may use helper agents of its own inside a task. That is the harness's business; Vesper sees one worker.
-- *To settle:* the adapter's exact shape; which harnesses to support first (one, to begin with); how spending is read from each. Other harnesses' command-line options are not yet checked.
+
+### Not every task needs the strongest model
+
+The strongest model on every task is slow and dear, and most of a backlog does not need it. There are two places where a lighter model can be used, and they are different things.
+
+**Between tasks: Vesper chooses.** Each issue is done at a tier, and the maintainer says which model each tier means:
+
+```yaml
+tiers:
+  light:     { harness: claude-code, model: <a small, quick model> }      # a lookup, a measurement, a mechanical change
+  standard:  { harness: claude-code, model: <a middle model> }            # a contained fix or change with a clear test
+  heavy:     { harness: claude-code, model: <a strong model> }            # work across several parts; a subtle cause
+  hardest:   { harness: claude-code, model: <the strongest model> }       # what the others handed back
+roles:
+  worker:   { tier: standard }              # the tier a worker starts at when nothing says otherwise
+  reviewer: { harness: <another harness>, model: <another model>, effort: high }
+```
+
+- **Which tier an issue gets:** from a label on the issue if the maintainer gave one (`effort: light` and so on); otherwise from the kind of work, as the project's `vesper.yml` may say; otherwise the worker's default.
+- **Light is not the same as easy.** A task can be small and still subtle. So a tier is a starting point, not a verdict: **work that a tier could not finish goes up one tier on the next attempt**, and the handoff says that it did and why. An issue that reaches the top tier and still resists is handed back.
+- **The review does not go down with the work.** A light task still gets a proper review; it is the cheap place to catch a light model's mistake.
+
+**Inside a task: the harness chooses.** Many harnesses let the agent hand parts of a task to helper agents, and let those helpers run on a different model: a small one to search the code or read a long file, the main one to decide. That is a feature of the harness, not of Vesper, and each has its own way of setting it. Where a harness has it, its adapter can supply the helper definitions (a quick "look things up" helper on a small model, say), so that the maintainer sets it once in Vesper's settings and not in every project.
+
+Both together are what keeps the strongest model for the work that needs it: Vesper does not start a small task on it, and the harness does not spend it on reading.
+
+- *To settle:* the adapter's exact shape; which harnesses to support first (one, to begin with); how spending is read from each; how each harness's helpers are set. **Checked so far (2026-12-01): Claude Code** can be run without a person at the keyboard and given a model, an effort level, a list of allowed tools, a permission mode and helper-agent definitions from the command line. Other harnesses' options are not yet checked.
 
 ## 6. Easy to set up, run and change
 
