@@ -61,6 +61,15 @@ The project keeps what is particular to it (its tests, its locks, its rules). Ve
 
 The owner's address for reports, anything needed to send mail, and any other personal setting live on the owner's computer, in files this repository ignores.
 
+## Keeping private things out
+
+This repository is public. Every commit is checked for personal, private and secret information before it is made (`tools/check-private.ps1`, run by the hooks in `.githooks`): email addresses, a person's home folder in a path, keys and tokens, files that hold settings or secrets, and anything on a list the owner keeps on their own computer. Turn the hooks on once in a clone:
+
+```
+git config core.hooksPath .githooks
+git config user.email <id>+<login>@users.noreply.github.com
+```
+
 ## Plan
 
 1. The runner: the schedule, the window and its hard stop, the switch.
