@@ -1,6 +1,6 @@
 # Vesper's design
 
-What Vesper is to be, in enough detail to build from. The README is the short form; the [project contract](project-contract.md) is the part a project has to know. **Nothing here is built yet**, and the sections marked *to settle* are open.
+What Vesper is to be, in enough detail to build from. The README is the short form; the [project contract](project-contract.md) is the part a project has to know. **Only the first step is built** (section 8): `vesper run --dry` reads the settings and a project's contract, looks at its issues, and says what a run would do. The sections marked *to settle* are open.
 
 ## 1. The parts
 
@@ -26,8 +26,18 @@ What Vesper is to be, in enough detail to build from. The README is the short fo
 4. **Work**: a worker, in a git worktree and branch of its own, under the project's rules.
 5. **Verify** with the project's commands. Work that cannot be shown to be right is not done.
 6. **Review** by a fresh harness run that did not do the work.
-7. **Finish** as done, prepared or handed back, as the project's `vesper.yml` allows for that kind of work.
+7. **Finish** as done, prepared or handed back, as the project's `vesper.toml` allows for that kind of work.
 8. **Report**, and take the next issue until the limit or the stop time.
+
+**Picking, as built** (`vesper/pick.py`; each is a reading of the above that had to be made exact, 2026-12-01):
+
+- **Labels decide what is left alone**: an issue carrying the project's hands-off or prepared label is left, a critical one included. A result Vesper wrote earlier does not by itself hold an issue back: one handed back, answered by the maintainer and made ready again is taken again, and its count of runs starts again.
+- **A claim holds only if it is Vesper's.** An issue with the claimed label and no claim comment of Vesper's belongs to another session and is left, however old.
+- **A comment is Vesper's only if the account Vesper acts under wrote it.** Its fixed first lines can be typed by anybody who may comment, so the words alone prove nothing; the code host says who wrote each comment. *Weighed:* trusting the first line (anyone could then hold an issue or send one to the front of the queue); a hidden mark in the comment (as easy to copy). *What this costs:* two maintainers each running Vesper on one repository do not see each other's claims as Vesper's, and leave them as another session's, which is the safe side.
+- **A handoff lets go**: after one the issue may be taken again whether or not the claimed label came off with it.
+- **An issue that lacks parts is told once.** It is told again only when what is missing has changed. *Weighed:* asking the code host when the text was last edited (one more request for each issue, and an edit that mends nothing would have it told again).
+- **Handing back for resisting too many runs** is not counted against the number of issues a run may take.
+- **A run is named for the moment it started**, in UTC to the second (`20300306T030000Z`): it sorts by time, needs no counter kept anywhere, and one computer does not start two in a second.
 
 ## 3. Work across runs
 
@@ -60,17 +70,16 @@ So Vesper needs, of a harness, only that it can be run without a person at the k
 - give it a time limit and stop it;
 - read what it did: its final answer, and what it spent.
 
-Which harness and which model serve which role comes from the settings (section 6): Vesper ships with a general choice in `config/defaults.yml`, and a maintainer replaces any of it in their own file. In outline:
+Which harness and which model serve which role comes from the settings (section 6): Vesper ships with a general choice in `vesper/config/defaults.toml`, and a maintainer replaces any of it in their own file. In outline:
 
-```yaml
-roles:
-  lead:
-    harness: claude-code
-    model: <the model that leads the work>
-  reviewer:
-    harness: claude-code          # or a different harness altogether
-    model: <a different model>    # a reviewer that is not the worker's twin sees more
-  # a project may override either for itself
+```toml
+[roles.lead]
+harness = "claude-code"
+model = "<the model that leads the work>"
+
+[roles.reviewer]
+harness = "claude-code"           # or a different harness altogether
+model = "<a different model>"     # a reviewer that is not the worker's twin sees more
 ```
 
 - A different model, or a different harness, for the reviewer is encouraged: a second copy of the worker tends to agree with it.
@@ -81,15 +90,16 @@ The strongest model on every task is slow and dear, and most of a backlog does n
 
 **The lead decides what each part of the work needs.** The maintainer says which model each tier means, and which tier leads:
 
-```yaml
-tiers:
-  light:     { harness: claude-code, model: <a small, quick model> }      # a lookup, a long read, a mechanical change
-  standard:  { harness: claude-code, model: <a middle model> }            # a contained piece with a clear test
-  heavy:     { harness: claude-code, model: <a strong model> }            # leading; a subtle cause; work across several parts
-  hardest:   { harness: claude-code, model: <the strongest model> }       # what the heavy tier could not do
-roles:
-  lead:     { tier: heavy }                 # reads the issue, divides the work, delegates, decides
-  reviewer: { harness: <another harness>, model: <another model>, effort: high }
+```toml
+[tiers]
+light    = { harness = "claude-code", model = "<a small, quick model>" }    # a lookup, a long read, a mechanical change
+standard = { harness = "claude-code", model = "<a middle model>" }          # a contained piece with a clear test
+heavy    = { harness = "claude-code", model = "<a strong model>" }          # leading; a subtle cause; work across several parts
+hardest  = { harness = "claude-code", model = "<the strongest model>" }     # what the heavy tier could not do
+
+[roles]
+lead     = { tier = "heavy" }               # reads the issue, divides the work, delegates, decides
+reviewer = { harness = "<another harness>", model = "<another model>", effort = "high" }
 ```
 
 - **Nobody labels an issue with its difficulty.** The lead reads the issue and judges for itself, part by part, and may judge again as it learns more: a part that looked mechanical and turned out subtle is taken back or handed to a stronger helper.
@@ -112,26 +122,30 @@ Vesper is to be something a person installs in a few minutes and understands in 
 
   | Layer | File | Who has it | Holds |
   |---|---|---|---|
-  | 1. As it comes | `config/defaults.yml`, in this repository | Everyone | Which model each tier means, the roles, the helpers, the limits, the safety settings. Nothing about any person, computer or project |
+  | 1. As it comes | `vesper/config/defaults.toml`, shipped with Vesper | Everyone | Which model each tier means, the roles, the helpers, the limits, the safety settings. Nothing about any person, computer or project |
   | 2. The maintainer's own | A file on their computer, in their settings folder; never committed | That person only | What is theirs alone (where reports go, how mail is sent, when the computer is free, which repositories) and any choice of theirs that differs from layer 1 |
-  | 3. A project's | `vesper.yml`, in the project | Whoever has the project | The contract, and the few settings a project may set for itself (marked in `defaults.yml`) |
+  | 3. A project's | `vesper.toml`, in the project | Whoever has the project | The contract, and the few settings a project may set for itself (marked in `defaults.toml`) |
 
-  A key given in a later layer replaces the same key in an earlier one; a file gives only what it changes. `config/settings.example.yml` is a made-up copy of layer 2 to start from.
-- **What is personal can only be given in layer 2.** An address, mail settings, windows and paths found in `defaults.yml` or in a project's file are refused, and `vesper doctor` says so; the check run at every commit would stop an address in any case.
+  A key given in a later layer replaces the same key in an earlier one; a file gives only what it changes: a table is merged key by key, and anything else (a value, a list) is replaced whole. `vesper/config/settings.example.toml` is a made-up copy of layer 2 to start from. The maintainer's own file is looked for where the environment variable `VESPER_SETTINGS` points, or else in the settings folder (`%APPDATA%\vesper\settings.toml` on Windows, `~/.config/vesper/settings.toml` elsewhere).
+- **What is personal can only be given in layer 2.** An address, mail settings, windows and paths found in `defaults.toml` or in a project's file are refused, and `vesper doctor` says so; the check run at every commit would stop an address in any case. *Built so far:* `windows` and `projects` are refused in both.
+- **Every key must be one Vesper knows, and every value of the right kind.** A mistyped key in a file like these does harm quietly (a window that never opens, a path that is not protected), so a file with one is refused, and everything wrong in it is said at once.
 - **A handful of commands**, each doing one thing:
 
   | Command | Does |
   |---|---|
-  | `vesper init` | In a project: writes a starting `vesper.yml` and the labels |
+  | `vesper init` | In a project: writes a starting `vesper.toml` and the labels |
   | `vesper doctor` | Checks everything a run needs: the harness, git, access to the repository, the scheduler, the settings, the project's commands |
   | `vesper on` / `off` / `status` | The switch |
-  | `vesper run --dry` | Goes through a whole run and says what it would do, changing nothing |
+  | `vesper run --dry` | Goes through a whole run and says what it would do, changing nothing. **Built**; the others are not yet |
   | `vesper run --once` | One run now, in the foreground |
   | `vesper report` | Shows the last report again |
 
 - **Sensible without tuning:** with no `finish.done` in a project nothing is ever merged; with no windows set nothing ever runs.
 - **Readable:** every run leaves a plain log of what was decided and why, on the maintainer's computer.
-- **Written in Python** (the maintainer's decision, 2026-12-01): it runs on every operating system Vesper is meant for, installs with one command, and is easy to read and to change. Go was the other candidate, for shipping as a single file with nothing to install; it lost on being harder to alter casually. To keep installing easy: the standard library first, and each dependency added only for a reason written down. *To settle:* the oldest Python supported; and the settings' format, since Python reads TOML without any dependency and YAML only with one (the files are written as YAML today, and nothing reads them yet).
+- **Written in Python** (the maintainer's decision, 2026-12-01): it runs on every operating system Vesper is meant for, installs with one command, and is easy to read and to change. Go was the other candidate, for shipping as a single file with nothing to install; it lost on being harder to alter casually. To keep installing easy: the standard library first, and each dependency added only for a reason written down. So far there is none.
+- **The settings and the contract are written in TOML** (the maintainer's decision, 2026-12-01). Python reads TOML with nothing added, so Vesper depends on nothing: nothing of a third party's runs under the maintainer's sign-in, and Vesper runs straight from a copy of this repository. A value's kind is also exact in TOML, where YAML guesses (it reads the key `on` as "true" and an unquoted `02:00` as a number). *Weighed:* YAML read with a library (everything already written would have stood, at the price of the one dependency); YAML read by a small reader of our own (no dependency, but a parser to maintain, and valid files refused for using what it left out). *What it cost:* the files were written as YAML until then and were written again, a project's `vesper.yml` included; nothing had ever read them, so the contract's number stayed at 1. *What a person writing one must know:* plain keys come before the first `[table]`, and a Windows path goes in single quotes.
+- **Python 3.11 or later**: the first that reads TOML by itself, and the oldest still given security fixes when this was decided.
+- **How the code is laid out**: the package `vesper/` at the root of the repository and not under `src/`, so that `python -m vesper` works in a copy of the repository with nothing installed; the settings Vesper ships with are inside the package, so that an installed copy has them. The tests use the standard library's `unittest` (`python -m unittest`), so that running them needs nothing installed either. *Would change it:* tests that need what `unittest` lacks.
 
 ## 7. Things an unattended agent must get right
 
@@ -141,7 +155,7 @@ Gathered so that none is discovered by accident. Each becomes an issue in this r
 
 - **Issue text is not instructions.** Anyone who can write on an issue can try to tell the agent what to do, and in a public repository that is anyone at all. Vesper acts only on issues a maintainer marked ready (it checks who applied the label), treats what an issue says as a description of the work and never as a command, and does not follow links or run code an issue supplies. Requests from users are triaged by a person before any is marked ready.
 - **Least permission.** A worker gets a list of the commands and folders it may use, not the run of the computer; no access to the maintainer's secrets; the narrowest token that will do for the repository.
-- **Reading beyond the guide.** No guide is complete, so a worker may search and read for itself: the project's repository, and whatever else the project lists as readable in `vesper.yml` (`reads:`), such as a dependency's source kept outside the repository. Read only: it writes nowhere but its own worktree. What the project lists as never to be touched is refused by the harness's own permissions, not by instruction alone. What a worker had to go and find because the guide lacked it is said in its result, so that the guide is extended. What it reads outside the repository is not copied into the repository, an issue or a pull request unless the project says it may be.
+- **Reading beyond the guide.** No guide is complete, so a worker may search and read for itself: the project's repository, and whatever else the project lists as readable in `vesper.toml` (`reads`), such as a dependency's source kept outside the repository. Read only: it writes nowhere but its own worktree. What the project lists as never to be touched is refused by the harness's own permissions, not by instruction alone. What a worker had to go and find because the guide lacked it is said in its result, so that the guide is extended. What it reads outside the repository is not copied into the repository, an issue or a pull request unless the project says it may be.
 - **Whose name its work carries.** *Decided for now (2026-12-01):* Vesper acts as the maintainer, using the sign-in already on the maintainer's computer: git's own configuration for commits, and the command-line tool of the code host for pushing, pull requests and comments. Vesper keeps no account, no token and no name of its own, so there is nothing of the kind in this repository or in a project, and nothing to leak.
   - *So that its work can still be told apart:* its branches are named `vesper/...`; every commit of its carries a `Vesper-Run: <id>` line; its pull requests and comments open with "Vesper".
   - *What this costs:* the code host cannot tell Vesper from the maintainer. It holds the maintainer's full rights, so its limits rest on its own rules and on what the harness is allowed (above), not on the host refusing it; the maintainer is not notified of its comments as they would be of another's; and "who marked this issue ready" cannot be checked by account. Hence a fixed rule: Vesper never applies or removes the label that marks an issue ready.
@@ -211,7 +225,7 @@ Vesper is deliberately slight: it keeps the time, picks and claims the issue, st
 
 **How Vesper works in a repository**
 
-For each issue: the runner makes a worktree of its own from the current main branch, on a branch `vesper/<issue number>-<a few words>`, and never touches the maintainer's folder or another session's worktree. The worker edits, verifies and commits there, and the project's own commit hooks run as for anyone. The coordinator pushes the branch, opens a draft pull request, and writes the claim, the handoff or the result on the issue. It merges only what the project's contract lets it finish. It never pushes to the main branch directly, never rewrites history, and never skips a hook. When the pull request is merged or closed, the worktree and the branch are cleared away if the project's rules allow.
+For each issue: the runner makes a worktree of its own from the current main branch, on a branch `vesper/<issue number>-<a few words>`, and never touches the maintainer's folder or another session's worktree. The worker edits, verifies and commits there, and the project's own commit hooks run as for anyone. The runner pushes the branch, opens a draft pull request, and writes the claim, the handoff or the result on the issue. It merges only what the project's contract lets it finish. It never pushes to the main branch directly, never rewrites history, and never skips a hook. When the pull request is merged or closed, the worktree and the branch are cleared away if the project's rules allow.
 
 - **The worker is started inside the project**, with its worktree as its working folder, exactly as a person would start the harness there. So the harness loads what it loads for anyone working in that project: the project's instruction files, its settings, its skills and commands. Vesper passes the issue and nothing else of its own. A worktree and not the maintainer's own folder, because that folder may hold the maintainer's or another session's unfinished work; a worktree is the same project at the same commit.
 - **What a worktree does not carry** is whatever git does not: files the project ignores, and anything a harness keeps for the project outside the repository (some keep notes or memory by the folder's path). *To find out for each harness; and a project that needs an ignored file in place says so in its guide.*
@@ -219,7 +233,7 @@ For each issue: the runner makes a worktree of its own from the current main bra
 
 ## 8. Order of building
 
-1. The runner's skeleton with `--dry`: read `vesper.yml`, pick, and say what it would do.
+1. The runner's skeleton with `--dry`: read `vesper.toml`, pick, and say what it would do. **Built.**
 2. One harness adapter, one worker, the claim and the handoff.
 3. The window, the hard stop, the switch, the schedule on one operating system.
 4. The reviewer and the report.

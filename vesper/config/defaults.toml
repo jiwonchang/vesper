@@ -1,0 +1,62 @@
+# Vesper's settings as they come. Everyone gets this file; it holds nothing about any one
+# person, computer or project.
+#
+# Three files are read, each laid over the one before:
+#   1. this one                                   (shipped with Vesper)
+#   2. the maintainer's own settings              (on their computer only; see settings.example.toml)
+#   3. a project's vesper.toml, for the few things a project may set for itself (marked below)
+#
+# A key given in a later file replaces the same key here; anything not given stays as it is.
+
+settings = 1
+
+# --- Which model does what ------------------------------------------------------------------
+# A tier is how much model a piece of work is started on. Model names are the harness's own
+# short names, so that they follow the harness as its models change.
+[tiers]
+light    = { harness = "claude-code", model = "haiku" }     # a lookup, a measurement, a mechanical change
+standard = { harness = "claude-code", model = "sonnet" }    # a contained fix or change with a clear test
+heavy    = { harness = "claude-code", model = "opus" }      # work across several parts; a subtle cause
+hardest  = { harness = "claude-code", model = "opus" }      # what the others handed back
+
+[roles.lead]
+tier = "heavy"             # reads the issue, divides the work, hands parts to the helpers below, decides
+goes-up-a-tier = true      # an issue the lead could not finish is led from one tier higher next time
+
+[roles.reviewer]
+tier = "heavy"             # the review is not made cheaper with the work
+# A different harness or model from the lead's is better; set one in your own settings.
+
+# The helpers the lead may hand parts of an issue to, for harnesses that have helper agents.
+# Which helper a part goes to is the lead's judgement, not a rule here.
+[helpers]
+light    = { tier = "light",    for = "finding things in the code, reading long files and logs, mechanical changes" }
+standard = { tier = "standard", for = "a contained piece of work with a clear test" }
+heavy    = { tier = "heavy",    for = "a subtle part that needs its own full attention" }
+
+# --- How much, and when ---------------------------------------------------------------------
+# No windows are given here, and none may be: when a computer is free is its owner's to say.
+# Until the maintainer sets one in their own settings, Vesper never runs.
+
+[limits]
+issues-per-run = 3              # [a project may set this]
+runs-before-handing-back = 3    # [a project may set this]
+stop-new-work-before-end = "20m"
+claim-lapses-after = "24h"
+minutes-per-issue = 90
+new-issues-per-run = 5          # faults and work found outside the task  [a project may set this]
+
+# --- What is finished without the maintainer -------------------------------------------------
+[finish]
+trial = true                    # nothing is merged by Vesper until a project says otherwise  [a project may set this]
+
+# --- The report -----------------------------------------------------------------------------
+[report]
+keep = "file"                   # always written to a file on the maintainer's computer
+send = "none"                   # none | mail | issue. Where to, and how, are personal: set them in your own settings
+
+# --- Safety ---------------------------------------------------------------------------------
+[safety]
+act-only-on-labels-from = "maintainers"   # who must have marked an issue ready
+network = "allowed-list"                  # a worker reaches only what its task needs
+check-public-text = true                  # what Vesper writes in public is checked for private information

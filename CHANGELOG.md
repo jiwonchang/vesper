@@ -2,16 +2,19 @@
 
 What each release of Vesper contains, newest first, and above them what has been merged since the last one. How versions and releases work is in [docs/process.md](docs/process.md).
 
-**Stage: pre-alpha.** Vesper is designed and not yet built. Nothing here runs.
+**Stage: pre-alpha.** Vesper is designed, and the first step is built: a dry run that says what a run would do. Nothing yet does any work.
 
 ---
 
 ## Unreleased
 
+- New: `vesper run --dry`, the runner's first step. It reads the three layers of settings and a project's `vesper.toml`, refusing a file with anything wrong in it; looks at the project's ready issues; and says which it would take and in what order, which it would leave and why, and what would follow for each. It changes nothing. Python 3.11 or later, and nothing else to install ([#31](../../pull/31)).
+- Changed: the settings and the contract are written in TOML, so that Vesper depends on nothing: a project's file is `vesper.toml`, and the settings Vesper ships with are `vesper/config/defaults.toml`. A `vesper.yml` must be written again; the contract's number is still 1, since nothing ever read the earlier form ([#31](../../pull/31)).
+- Changed: the contract says exactly which headings make an issue's parts and what counts as an answer, which labels a project must give, that a handoff lets go of a claim, and that a comment is Vesper's only if the account Vesper acts under wrote it ([#31](../../pull/31)).
 - The design: what Vesper is, how a run goes, how work is carried from one run to the next, and that the maintainer comes first (`README.md`, `docs/design.md`).
-- The contract between Vesper and a project: `vesper.yml`, the signals each gives the other, and what is written on an issue (`docs/project-contract.md`).
+- The contract between Vesper and a project: `vesper.toml`, the signals each gives the other, and what is written on an issue (`docs/project-contract.md`).
 - Any model and any harness; tiers, so that the strongest model is kept for the work that needs it.
-- Settings in three layers: what Vesper ships with (`config/defaults.yml`), a maintainer's own, never shared (`config/settings.example.yml` to start from), and a project's.
+- Settings in three layers: what Vesper ships with (`vesper/config/defaults.toml`), a maintainer's own, never shared (`vesper/config/settings.example.toml` to start from), and a project's.
 - A check at every commit that nothing personal, private or secret goes in (`tools/check-private.ps1`).
 - The MIT licence. Vesper is to be written in Python.
 - A lead agent, a strong model started inside the project, reads each issue and decides for itself which parts go to lighter or stronger helpers; nobody labels an issue with its difficulty. The runner (time, claims, the stop, verification) stays plain code (`docs/design.md`, sections 1 and 5).

@@ -4,7 +4,7 @@ An agent that works through a repository's backlog while its maintainer is away.
 
 Vesper starts on a schedule, on the maintainer's own computer, and takes up the issues that have been marked for it: features to build, improvements and changes to make, requests to answer, faults to fix, things to measure or read up. It does each in a branch of its own, verifies it, has it reviewed, and reports. When the maintainer comes back there is a report of what was done, what is waiting for a look or a decision, and what was handed on unfinished.
 
-**Status: designed, not yet built.** This repository holds the design and will hold the runner. Nothing here runs yet. The design in full is [docs/design.md](docs/design.md).
+**Status: pre-alpha. Designed, and the first step built.** `vesper run --dry` reads the settings and a project's contract, looks at the project's issues, and says what a run would do; it changes nothing. Nothing yet claims an issue or does any work. The design in full is [docs/design.md](docs/design.md).
 
 ## What it is for
 
@@ -45,7 +45,7 @@ A project can start narrow (fixes only, nothing merged) and widen as it comes to
 
 Vesper knows nothing about any project, and a project is free to be as particular as it likes. They meet in a small contract, described in [docs/project-contract.md](docs/project-contract.md):
 
-- **A settings file in the project** (`vesper.yml`) saying which labels mean what, how to build and verify, what may be finished without the maintainer, and which of the project's documents are its rules.
+- **A settings file in the project** (`vesper.toml`) saying which labels mean what, how to build and verify, what may be finished without the maintainer, and which of the project's documents are its rules.
 - **A few signals Vesper gives the project's own commands**: that the run is unattended, and the time it must be over by.
 - **A few answers those commands give back**: passed, failed, could not run now, gave way to the maintainer.
 - **A fixed shape for what is written on an issue**: the claim, the handoff, the result.
@@ -56,7 +56,18 @@ Everything else stays the project's own business: its tests, its locks on things
 
 Vesper does not contain an agent and is not tied to one. A worker is an agent harness (the program that runs a model with tools) started from the command line; which harness and which model do the work, and which review it, are the maintainer's choice. Its own keeping of time, claims and limits is plain code.
 
-Its settings come in three layers: the ones it ships with (`config/defaults.yml`), a maintainer's own on their computer, which are never shared, and a project's `vesper.yml`. It is meant to be installed in a few minutes: one install step and a handful of commands (`vesper init`, `doctor`, `on`, `off`, `status`, `run --dry`). See [docs/design.md](docs/design.md), sections 5 and 6.
+Its settings come in three layers: the ones it ships with (`vesper/config/defaults.toml`), a maintainer's own on their computer, which are never shared, and a project's `vesper.toml`. It is meant to be installed in a few minutes: one install step and a handful of commands (`vesper init`, `doctor`, `on`, `off`, `status`, `run --dry`). See [docs/design.md](docs/design.md), sections 5 and 6.
+
+## Trying what is built
+
+Vesper needs Python 3.11 or later and nothing else of Python's; it reaches GitHub through the `gh` command, under the sign-in already on the computer. In a copy of this repository:
+
+```
+python -m vesper run --dry --project <a project that has a vesper.toml>
+python -m unittest
+```
+
+The first says what a run on that project would do and changes nothing. The second runs Vesper's own tests. `pip install .` puts a `vesper` command on the path instead.
 
 ## Reports by mail
 
