@@ -7,13 +7,16 @@ What Vesper is to be, in enough detail to build from. The README is the short fo
 | Part | What it is | Is it a model? |
 |---|---|---|
 | **The schedule** | Starts a run at the start of a window. The operating system's own scheduler | No |
-| **The coordinator** | Picks issues, claims them, starts workers, keeps to the window, stops everything at its end, gathers the report | No: plain code |
-| **A worker** | Does one issue, in a worktree of its own | Yes: an agent harness, started by the coordinator |
+| **The runner** | Picks issues, claims them, starts a worker for each, keeps to the window, stops everything at its end, runs the project's verification, gathers the report | No: plain code |
+| **A worker** | Does one issue, in a worktree of its own. It is a **lead** agent and the **helpers** the lead hands parts of the work to | Yes: an agent harness, started by the runner inside the project |
 | **The reviewer** | Reads a worker's finished change against the issue and the project's rules | Yes: a second, fresh harness run |
 | **The switch** | Turns Vesper on, off, or says what it is doing | No |
 | **The report** | What was done, what waits, what was handed on | Assembled by code from what the workers wrote |
 
-**The coordinator is code, not a model**, by decision. Keeping time, claiming an issue so that no two take it, stopping at the window's end and counting what was spent are things a program does exactly and a model does approximately. A model is used where judgement is the work: doing the issue, reviewing it, and writing the handoff.
+**Two things were being called "the coordinator", and they are different** (settled 2026-12-01):
+
+- **The runner is code, not a model.** Keeping time, claiming an issue so that no two take it, stopping at the window's end, running the project's verification and reading its answer, and counting what was spent are things a program does exactly and a model does approximately. None of it is judgement.
+- **The lead is a model, and a strong one.** For each issue the runner starts one lead agent inside the project. The lead reads the issue and the project's rules, decides how the work divides, and hands each part to a helper suited to it: a small, quick one to search the code, read a long log or make a mechanical change; a stronger one for a subtle part; itself for the deciding. It reads what comes back, judges it, and delegates again, for as long as the work needs. Deciding what is hard and what is easy is judgement, so it belongs to a model that has read the task, not to a label or a rule.
 
 ## 2. A run
 
@@ -41,10 +44,10 @@ A session does not last from one run to the next. **The issue holds the work, no
 ## 4. The window, and the maintainer's time
 
 - **Nothing starts that cannot finish in the window.** Every command Vesper runs is told the time to be over by, and the project's commands refuse to start what they could not finish.
-- **Nothing runs past the window.** Whatever is still going at its end is stopped by the coordinator, the workers included. The maintainer may want the computer for something unrelated.
+- **Nothing runs past the window.** Whatever is still going at its end is stopped by the runner, the workers included. The maintainer may want the computer for something unrelated.
 - **The maintainer is never kept waiting.** Vesper's runs are marked unattended, and a project's exclusive things give way to a session that is not.
 - **More than one window** can be set (a night, a working day), each with its own limits. A run in the maintainer's working day draws on the same usage allowance as the maintainer's own sessions; the switch is for the days that matters.
-- *To settle:* how the coordinator tells that the maintainer is at work on the computer (input in the last few minutes, a session of their own running, a file they touch).
+- *To settle:* how the runner tells that the maintainer is at work on the computer (input in the last few minutes, a session of their own running, a file they touch).
 
 ## 5. Any model, any harness
 
@@ -61,9 +64,9 @@ Which harness and which model serve which role comes from the settings (section 
 
 ```yaml
 roles:
-  worker:
+  lead:
     harness: claude-code
-    model: <the model for doing the work>
+    model: <the model that leads the work>
   reviewer:
     harness: claude-code          # or a different harness altogether
     model: <a different model>    # a reviewer that is not the worker's twin sees more
@@ -76,26 +79,27 @@ roles:
 
 The strongest model on every task is slow and dear, and most of a backlog does not need it. There are two places where a lighter model can be used, and they are different things.
 
-**Between tasks: Vesper chooses.** Each issue is done at a tier, and the maintainer says which model each tier means:
+**The lead decides what each part of the work needs.** The maintainer says which model each tier means, and which tier leads:
 
 ```yaml
 tiers:
-  light:     { harness: claude-code, model: <a small, quick model> }      # a lookup, a measurement, a mechanical change
-  standard:  { harness: claude-code, model: <a middle model> }            # a contained fix or change with a clear test
-  heavy:     { harness: claude-code, model: <a strong model> }            # work across several parts; a subtle cause
-  hardest:   { harness: claude-code, model: <the strongest model> }       # what the others handed back
+  light:     { harness: claude-code, model: <a small, quick model> }      # a lookup, a long read, a mechanical change
+  standard:  { harness: claude-code, model: <a middle model> }            # a contained piece with a clear test
+  heavy:     { harness: claude-code, model: <a strong model> }            # leading; a subtle cause; work across several parts
+  hardest:   { harness: claude-code, model: <the strongest model> }       # what the heavy tier could not do
 roles:
-  worker:   { tier: standard }              # the tier a worker starts at when nothing says otherwise
+  lead:     { tier: heavy }                 # reads the issue, divides the work, delegates, decides
   reviewer: { harness: <another harness>, model: <another model>, effort: high }
 ```
 
-- **Which tier an issue gets:** from a label on the issue if the maintainer gave one (`effort: light` and so on); otherwise from the kind of work, as the project's `vesper.yml` may say; otherwise the worker's default.
-- **Light is not the same as easy.** A task can be small and still subtle. So a tier is a starting point, not a verdict: **work that a tier could not finish goes up one tier on the next attempt**, and the handoff says that it did and why. An issue that reaches the top tier and still resists is handed back.
-- **The review does not go down with the work.** A light task still gets a proper review; it is the cheap place to catch a light model's mistake.
-
-**Inside a task: the harness chooses.** Many harnesses let the agent hand parts of a task to helper agents, and let those helpers run on a different model: a small one to search the code or read a long file, the main one to decide. That is a feature of the harness, not of Vesper, and each has its own way of setting it. Where a harness has it, its adapter can supply the helper definitions (a quick "look things up" helper on a small model, say), so that the maintainer sets it once in Vesper's settings and not in every project.
-
-Both together are what keeps the strongest model for the work that needs it: Vesper does not start a small task on it, and the harness does not spend it on reading.
+- **Nobody labels an issue with its difficulty.** The lead reads the issue and judges for itself, part by part, and may judge again as it learns more: a part that looked mechanical and turned out subtle is taken back or handed to a stronger helper.
+- **The helpers are the tiers.** The runner gives the lead a helper for each tier, defined the way the harness defines helper agents, with the model the maintainer chose for it and a line on what it is for. Delegating is then the harness's own feature, used natively; Vesper supplies only the definitions, once, so that they need not be set in every project.
+- **The lead is not the cheap one.** Dividing work well and judging what comes back is the hardest part of the job. What is saved is the strong model's time on reading and routine, which is most of the tokens.
+- **Light is not the same as easy**, which is why the choice is the lead's and not a rule's. A lead told what a helper could not do goes up a tier for that part.
+- **When the lead itself cannot finish**, the next attempt at the issue is led from the tier above, and the handoff says so and why. An issue that resists the top tier is handed back.
+- **The review does not go down with the work.** It is the cheap place to catch a light model's mistake, and it is done by a different model from the lead's where the maintainer has one.
+- **The runner still checks the result itself**, by the project's commands and their exit codes. A lead's own account of how its helpers did is not evidence.
+- **A harness with no helper agents** runs the whole issue on the lead's model. That costs more and loses nothing else.
 
 - *To settle:* the adapter's exact shape; which harnesses to support first (one, to begin with); how spending is read from each; how each harness's helpers are set. **Checked so far (2026-12-01): Claude Code** can be run without a person at the keyboard and given a model, an effort level, a list of allowed tools, a permission mode and helper-agent definitions from the command line. Other harnesses' options are not yet checked.
 
@@ -169,7 +173,7 @@ Gathered so that none is discovered by accident. Each becomes an issue in this r
 **Scale**
 
 - **Several workers at once.** Writing and reading can go on side by side; whatever a project has only one of cannot. So the gain is bounded by how much of the work waits on that one thing; it is worth measuring before adding workers. It needs a queue for anything exclusive, first come first served, so that no worker is starved; and two changes to the same lines will collide when the second is merged.
-- **One coordinator with several workers, or several separate agents?** One coordinator, as designed: one thing keeps the window, claims without two taking the same issue, and writes one report. Separate agents fail separately, which is their one advantage.
+- **One runner with several workers, or several separate agents?** One runner, as designed: one thing keeps the window, claims without two taking the same issue, and writes one report. Separate agents fail separately, which is their one advantage.
 - **Worktrees, not a clone for each worker**: each worktree has its own files and staging area, so two workers can change the same lines without either noticing until the merge. A clone would not prevent that collision and adds only disk and fetching.
 - **Several projects:** which gets a window, and in what order.
 
@@ -207,7 +211,7 @@ Vesper is deliberately slight: it keeps the time, picks and claims the issue, st
 
 **How Vesper works in a repository**
 
-For each issue: the coordinator makes a worktree of its own from the current main branch, on a branch `vesper/<issue number>-<a few words>`, and never touches the maintainer's folder or another session's worktree. The worker edits, verifies and commits there, and the project's own commit hooks run as for anyone. The coordinator pushes the branch, opens a draft pull request, and writes the claim, the handoff or the result on the issue. It merges only what the project's contract lets it finish. It never pushes to the main branch directly, never rewrites history, and never skips a hook. When the pull request is merged or closed, the worktree and the branch are cleared away if the project's rules allow.
+For each issue: the runner makes a worktree of its own from the current main branch, on a branch `vesper/<issue number>-<a few words>`, and never touches the maintainer's folder or another session's worktree. The worker edits, verifies and commits there, and the project's own commit hooks run as for anyone. The coordinator pushes the branch, opens a draft pull request, and writes the claim, the handoff or the result on the issue. It merges only what the project's contract lets it finish. It never pushes to the main branch directly, never rewrites history, and never skips a hook. When the pull request is merged or closed, the worktree and the branch are cleared away if the project's rules allow.
 
 - **The worker is started inside the project**, with its worktree as its working folder, exactly as a person would start the harness there. So the harness loads what it loads for anyone working in that project: the project's instruction files, its settings, its skills and commands. Vesper passes the issue and nothing else of its own. A worktree and not the maintainer's own folder, because that folder may hold the maintainer's or another session's unfinished work; a worktree is the same project at the same commit.
 - **What a worktree does not carry** is whatever git does not: files the project ignores, and anything a harness keeps for the project outside the repository (some keep notes or memory by the folder's path). *To find out for each harness; and a project that needs an ignored file in place says so in its guide.*

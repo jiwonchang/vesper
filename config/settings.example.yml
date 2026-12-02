@@ -39,7 +39,7 @@ tiers:
   hardest: { harness: claude-code, model: <the strongest model you have> }
 
 roles:
-  worker:   { tier: heavy }
+  lead:     { tier: heavy }
   reviewer: { harness: <another harness>, model: <another model>, effort: high }
 
 limits:
