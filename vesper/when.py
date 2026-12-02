@@ -27,11 +27,14 @@ def clock(text: str) -> time:
 
 
 def say_length(span: timedelta) -> str:
+    """'5m', '1d', '32m 10s': the largest units that say it exactly, two at most."""
     seconds = int(span.total_seconds())
-    for unit, size in (("d", 86400), ("h", 3600), ("m", 60)):
-        if seconds >= size and seconds % size == 0:
-            return f"{seconds // size}{unit}"
-    return f"{seconds}s"
+    parts = []
+    for unit, size in (("d", 86400), ("h", 3600), ("m", 60), ("s", 1)):
+        if seconds >= size:
+            parts.append(f"{seconds // size}{unit}")
+            seconds %= size
+    return " ".join(parts[:2]) or "0s"
 
 
 def from_host(text: str) -> datetime:

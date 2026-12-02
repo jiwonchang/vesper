@@ -161,7 +161,7 @@ class Work(WithProject):
         self.assertIn("Next step: none", handoff)
         self.assertIn("The worker says of its own work: finished. Nothing here has been verified by Vesper yet.", handoff)
         self.assertIn("Refused by its permissions: Bash: make deploy", handoff)
-        self.assertIn("Cost of this run: 75s, 1.50 as the harness reports it; led by claude-code, opus.", handoff)
+        self.assertIn("Cost of this run: 1m 15s, 1.50 as the harness reports it; led by claude-code, opus.", handoff)
         draft = [entry for entry in host.written if entry[0] == "draft"][0]
         self.assertEqual(draft[1:3], (branch, "Vesper: Fix the total"))
         self.assertIn("does not close it", draft[3])

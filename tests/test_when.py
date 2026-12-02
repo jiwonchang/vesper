@@ -17,10 +17,13 @@ class Lengths(unittest.TestCase):
                 when.length(text)
 
     def test_says_a_length_back(self):
-        self.assertEqual(when.say_length(timedelta(seconds=90)), "90s")
+        self.assertEqual(when.say_length(timedelta(seconds=90)), "1m 30s")
         self.assertEqual(when.say_length(timedelta(minutes=20)), "20m")
         self.assertEqual(when.say_length(timedelta(hours=3)), "3h")
         self.assertEqual(when.say_length(timedelta(hours=24)), "1d")
+        self.assertEqual(when.say_length(timedelta(seconds=1930)), "32m 10s")
+        self.assertEqual(when.say_length(timedelta(hours=1, minutes=30)), "1h 30m")
+        self.assertEqual(when.say_length(timedelta(0)), "0s")
 
 
 class Clocks(unittest.TestCase):

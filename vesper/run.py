@@ -188,7 +188,7 @@ def once(project: Path, clock=None, env: dict | None = None, host=None, say=prin
         say("Nothing was taken.")
     for result in results:
         where = f"pull request #{result.pull_request}" if result.pull_request else "no pull request"
-        say(f"#{result.issue}: {result.ended}; the worker {result.worker} and says its work is {result.state}; {where}.")
+        say(f"#{result.issue}: {result.ended}; the worker {result.worker} and says of its work: {result.state}; {where}.")
     (record / "results.json").write_text(json.dumps([asdict(result) for result in results], indent=1),
                                          encoding="utf-8")
     say("Not built yet: Vesper's own verification, the review, finishing and the report. "
