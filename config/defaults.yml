@@ -42,6 +42,7 @@ limits:
   stop-new-work-before-end: 20m
   claim-lapses-after: 24h
   minutes-per-issue: 90
+  new-issues-per-run: 5       # faults and work found outside the task  [a project may set this]
 
 # --- What is finished without the maintainer -------------------------------------------------
 finish:

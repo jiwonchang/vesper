@@ -150,6 +150,14 @@ The lines from "Nothing else broken" to "Cost" are Vesper's measures of its own 
 
 A claim with no later comment for a day has lapsed, and the issue may be taken again.
 
+**An issue Vesper opens** for something found outside its task has the parts of part 5 and begins:
+
+```
+**Vesper: found** at <time>, run <id>, while working on #<n>.
+```
+
+It carries the project's label for its kind and never the ready label.
+
 ## 5. What an issue must say
 
 An issue is the whole of what a worker is given. It starts with no memory of the project and nobody to ask, so an issue that would do for a colleague down the corridor will not do here. **Vesper takes an issue only if it has these parts**; the project's issue forms should have the same headings.
