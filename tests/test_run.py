@@ -33,13 +33,13 @@ class DryRun(WithFolder):
         self.assertIn("**Vesper: claimed** at 2030-03-06 03:00 UTC, run 20300306T030000Z. "
                       "Branch `vesper/4-fix-the-total`.", said)
         self.assertIn("on the branch `vesper/4-fix-the-total` from `main`", said)
-        self.assertIn("The work is led by claude-code, opus, tier heavy", said)
-        self.assertIn("with the helper `light` (claude-code, haiku, tier light) for finding things", said)
+        self.assertIn("One worker for each issue, started inside the project: claude-code, opus.", said)
+        self.assertNotIn("led next time", said)
         self.assertIn("quick: `make test` (at most 5m)", said)
         self.assertIn("live: `make live` (at most 10m, one session at a time)", said)
         self.assertIn("There is no `everything`", said)
         self.assertIn("it carries `needs-live`", said)
-        self.assertIn("the same harness and model as the lead", said)
+        self.assertIn("the same harness and model as the worker", said)
         self.assertIn("prepared at most. The trial is on", said)
         self.assertIn("#5 Issue 5\n        because run R0 has claimed it", said)
         self.assertIn("would write: **Vesper: not taken** at 2030-03-06 03:00 UTC, run 20300306T030000Z. "
@@ -69,8 +69,10 @@ class DryRun(WithFolder):
         self.assertIn("Kinds that may be finished as done here: fix", said)
 
     def test_a_reviewer_unlike_the_lead(self):
-        said = self.dry([issue(1)], own='[roles]\nreviewer = { harness = "other", model = "m", effort = "high" }\n')
-        self.assertIn("and reviewed by other, m, effort high.", said)
+        said = self.dry([issue(1)], own='[roles]\nlead = { steps-up-to = "stronger" }\n'
+                                        'reviewer = { harness = "other", model = "m", effort = "high" }\n')
+        self.assertIn("The review: other, m, effort high.", said)
+        self.assertIn("An issue it could not finish is led next time by stronger.", said)
         self.assertNotIn("the same harness", said)
 
     def test_something_wrong_in_the_contract_stops_it_before_the_host_is_asked(self):

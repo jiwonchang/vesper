@@ -60,7 +60,7 @@ Adopted by the maintainer on 2026-12-01. Vesper's work is measured against the y
 | Size | Lines and files changed |
 | Clean | What the project's static analysis and linter report on the changed lines, before and after. Unused code counted by itself |
 | The review | What the reviewer raised, and what became of each point |
-| Cost | Time from claim to result; what the harness reports was spent; the tier it started at and the tier it finished at |
+| Cost | Time from claim to result; what the harness reports was spent; the model that led it, and whether it had stepped up |
 
 **Afterwards, by what happens to it**, gathered at each trial's end and before each release:
 

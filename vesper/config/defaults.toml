@@ -11,28 +11,21 @@
 settings = 1
 
 # --- Which model does what ------------------------------------------------------------------
-# A tier is how much model a piece of work is started on. Model names are the harness's own
-# short names, so that they follow the harness as its models change.
-[tiers]
-light    = { harness = "claude-code", model = "haiku" }     # a lookup, a measurement, a mechanical change
-standard = { harness = "claude-code", model = "sonnet" }    # a contained fix or change with a clear test
-heavy    = { harness = "claude-code", model = "opus" }      # work across several parts; a subtle cause
-hardest  = { harness = "claude-code", model = "opus" }      # what the others handed back
+# A harness is the program that runs a model with tools. A model's name is the harness's own
+# short name for it, so that it follows the harness as its models change.
 
+# The lead: one for each issue, started inside the project. It does the work, and whether it
+# hands parts of it to subagents, and on which models, is its harness's own business.
 [roles.lead]
-tier = "heavy"             # reads the issue, divides the work, hands parts to the helpers below, decides
-goes-up-a-tier = true      # an issue the lead could not finish is led from one tier higher next time
+harness = "claude-code"
+model = "opus"
+# steps-up-to = "<a stronger model>"   # leads the next attempt at an issue this one could not finish
 
+# The reviewer: a fresh run that did not do the work. A different model from the lead's, or a
+# different harness, sees more than its twin would; set one in your own settings.
 [roles.reviewer]
-tier = "heavy"             # the review is not made cheaper with the work
-# A different harness or model from the lead's is better; set one in your own settings.
-
-# The helpers the lead may hand parts of an issue to, for harnesses that have helper agents.
-# Which helper a part goes to is the lead's judgement, not a rule here.
-[helpers]
-light    = { tier = "light",    for = "finding things in the code, reading long files and logs, mechanical changes" }
-standard = { tier = "standard", for = "a contained piece of work with a clear test" }
-heavy    = { tier = "heavy",    for = "a subtle part that needs its own full attention" }
+harness = "claude-code"
+model = "opus"
 
 # --- How much, and when ---------------------------------------------------------------------
 # No windows are given here, and none may be: when a computer is free is its owner's to say.

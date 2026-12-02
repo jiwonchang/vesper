@@ -17,11 +17,8 @@
 settings = 1
 
 # --- Your choices, replacing the ones in defaults.toml ---------------------------------------
-[tiers]
-hardest = { harness = "claude-code", model = "<the strongest model you have>" }
-
 [roles]
-lead     = { tier = "heavy" }
+lead     = { steps-up-to = "<the strongest model you have>" }
 reviewer = { harness = "<another harness>", model = "<another model>", effort = "high" }
 
 [limits]

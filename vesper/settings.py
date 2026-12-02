@@ -36,26 +36,13 @@ PERSONAL = {
 
 @dataclass(frozen=True)
 class Engine:
-    """What does a piece of work: a harness and a model, and the tier they came from."""
-    harness: str | None
-    model: str | None
+    """What does a piece of work: a harness, and a model as that harness names it."""
+    harness: str
+    model: str
     effort: str | None = None
-    tier: str | None = None
 
     def said(self) -> str:
-        parts = [self.harness or "no harness set", self.model or "no model set"]
-        if self.effort:
-            parts.append(f"effort {self.effort}")
-        if self.tier:
-            parts.append(f"tier {self.tier}")
-        return ", ".join(parts)
-
-
-@dataclass(frozen=True)
-class Helper:
-    name: str
-    engine: Engine
-    what_for: str
+        return f"{self.harness}, {self.model}" + (f", effort {self.effort}" if self.effort else "")
 
 
 @dataclass(frozen=True)
@@ -86,9 +73,9 @@ class Limits:
 @dataclass(frozen=True)
 class Settings:
     lead: Engine
-    lead_goes_up_a_tier: bool
+    # The model that leads the next attempt at an issue the lead could not finish, if one is named.
+    lead_steps_up_to: str | None
     reviewer: Engine
-    helpers: tuple[Helper, ...]
     windows: tuple[Window, ...]
     projects: tuple[ProjectEntry, ...]
     limits: Limits
@@ -131,13 +118,11 @@ def lay_over(under: dict, over: dict) -> dict:
     return result
 
 
-def _engine(table: Table) -> dict:
-    return {
-        "tier": table.text("tier"),
-        "harness": table.text("harness"),
-        "model": table.text("model"),
-        "effort": table.text("effort"),
-    }
+def _engine(table: Table, whole: bool) -> Engine | None:
+    harness = table.text("harness", required=whole)
+    model = table.text("model", required=whole)
+    effort = table.text("effort")
+    return Engine(harness, model, effort) if harness and model else None
 
 
 def _clock(table: Table, key: str, whole: bool) -> time | None:
@@ -163,45 +148,15 @@ def _read(data: dict, problems: Problems, whole: bool, personal_allowed: bool) -
     if form is not None and form != FORM:
         problems.add("settings", f"this Vesper reads form {FORM} of the settings, and the file says {form}")
 
-    tiers = {}
-    for name, table in top.each("tiers").items():
-        tiers[name] = {"harness": table.text("harness"), "model": table.text("model")}
-        table.close({"tier": "a tier names a harness and a model, not another tier"})
-
-    def resolve(where: str, given: dict) -> Engine:
-        tier = given.get("tier")
-        base = tiers.get(tier, {}) if tier else {}
-        if whole and tier and tier not in tiers:
-            problems.add(f"{where}.tier", f"names the tier {tier!r}, and there is no such tier")
-        harness = given.get("harness") or base.get("harness")
-        model = given.get("model") or base.get("model")
-        # The tier is said only where it supplies something.
-        from_tier = tier if tier and not (given.get("harness") and given.get("model")) else None
-        if whole and not (harness and model):
-            problems.add(where, "has no harness and model: give them, or a tier that has them")
-        return Engine(harness, model, given.get("effort"), from_tier)
-
-    if whole:
-        for name, given in tiers.items():
-            if not (given["harness"] and given["model"]):
-                problems.add(f"tiers.{name}", "needs a harness and a model")
-
     roles = top.table("roles", required=whole)
     lead_table = roles.table("lead", required=whole)
-    lead_given = _engine(lead_table)
-    goes_up = lead_table.yes_no("goes-up-a-tier")
+    lead = _engine(lead_table, whole)
+    steps_up_to = lead_table.text("steps-up-to")
     lead_table.close()
     reviewer_table = roles.table("reviewer", required=whole)
-    reviewer_given = _engine(reviewer_table)
+    reviewer = _engine(reviewer_table, whole)
     reviewer_table.close()
     roles.close()
-
-    helpers = []
-    for name, table in top.each("helpers").items():
-        given = _engine(table)
-        what_for = table.text("for", required=whole)
-        table.close()
-        helpers.append(Helper(name, resolve(f"helpers.{name}", given), what_for or ""))
 
     windows = []
     for table in top.tables("windows"):
@@ -265,15 +220,12 @@ def _read(data: dict, problems: Problems, whole: bool, personal_allowed: bool) -
     safety_table.close()
     top.close()
 
-    lead = resolve("roles.lead", lead_given)
-    reviewer = resolve("roles.reviewer", reviewer_given)
     if not whole or problems.found:
         return None
     return Settings(
         lead=lead,
-        lead_goes_up_a_tier=bool(goes_up),
+        lead_steps_up_to=steps_up_to,
         reviewer=reviewer,
-        helpers=tuple(helpers),
         windows=tuple(windows),
         projects=tuple(projects),
         limits=Limits(*limits),

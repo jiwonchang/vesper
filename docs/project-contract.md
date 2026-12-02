@@ -13,8 +13,8 @@ At the root of the project's repository. It answers the questions Vesper cannot 
 ```toml
 contract = 1
 
-# The documents that are this project's rules. Vesper reads them before it does anything, as
-# any session working in the project would.
+# The documents that are this project's rules. Every worker and reviewer is told to read them
+# before it does anything, whatever its harness loads by itself.
 rules = ["CLAUDE.md", "docs/process.md"]
 
 # The project's working guide (part 6): how to build, run, test and diagnose here. Read before
@@ -154,7 +154,7 @@ Nothing else broken: <the project's whole verification, before and after>
 Size: <lines and files changed>
 Clean: <what static analysis reports on the changed lines; unused code left: none | ...>
 Review: <what the reviewer raised, and what became of each point>
-Cost: <time from claim to result; spent; tier started at and finished at>
+Cost: <time from claim to result; spent; the model that led it, and whether it had stepped up>
 For the maintainer: <how to try it; what to decide> (prepared and handed back only)
 ```
 

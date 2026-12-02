@@ -77,11 +77,11 @@ def dry(project: Path, now: datetime, env: dict | None = None, host=None, say=pr
         say("  Nothing to do.")
     else:
         same = (settings.lead.harness, settings.lead.model) == (settings.reviewer.harness, settings.reviewer.model)
-        say(f"  The work is led by {settings.lead.said()}")
-        for helper in settings.helpers:
-            say(f"    with the helper `{helper.name}` ({helper.engine.said()}) for {helper.what_for}")
-        say(f"  and reviewed by {settings.reviewer.said()}"
-            + (": the same harness and model as the lead, where a different one would see more." if same else "."))
+        say(f"  One worker for each issue, started inside the project: {settings.lead.said()}."
+            + (f" An issue it could not finish is led next time by {settings.lead_steps_up_to}."
+               if settings.lead_steps_up_to else ""))
+        say(f"  The review: {settings.reviewer.said()}"
+            + (": the same harness and model as the worker, where a different one would see more." if same else "."))
         _say_verifications(contract, say)
         if settings.trial:
             finish = "prepared at most. The trial is on, so nothing is merged by Vesper."

@@ -74,7 +74,7 @@ class Refusals(WithFolder):
 
     def test_what_is_not_a_projects_to_set(self):
         self.refused(CONTRACT + 'claim-lapses-after = "1h"\n', "limits.claim-lapses-after: is not for a project")
-        self.refused(CONTRACT + '\n[tiers]\nlight = { harness = "h", model = "m" }\n', "tiers: is not for a project")
+        self.refused(CONTRACT + '\n[roles.lead]\nharness = "h"\nmodel = "m"\n', "roles: is not for a project")
 
     def test_a_verification_without_its_longest_time(self):
         self.refused(CONTRACT.replace('longest = "5m"\n', ""), "verify.quick.longest: is missing")

@@ -142,7 +142,7 @@ def load(project: Path, env: dict | None = None) -> Contract:
 
     changelog = top.text("changelog")
     top.close({**PERSONAL, **{key: _NOT_A_PROJECTS for key in
-                              ("settings", "tiers", "roles", "helpers", "report", "safety")}})
+                              ("settings", "roles", "report", "safety")}})
     problems.raise_if_any()
 
     gives = {"limits": {key: value for key, value in limits.items() if value is not None}}

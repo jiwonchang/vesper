@@ -10,21 +10,24 @@ from tests.helpers import WithFolder
 class Layers(WithFolder):
     def test_the_defaults_stand_by_themselves(self):
         found = settings.load(env=self.env)
-        self.assertEqual(found.lead.said(), "claude-code, opus, tier heavy")
+        self.assertEqual(found.lead.said(), "claude-code, opus")
+        self.assertIsNone(found.lead_steps_up_to)
+        self.assertEqual(found.reviewer.said(), "claude-code, opus")
         self.assertEqual(found.limits.issues_per_run, 3)
         self.assertTrue(found.trial)
         self.assertEqual(found.windows, ())
         self.assertIsNone(found.own_file)
 
     def test_the_maintainers_own_replace_only_what_they_give(self):
-        own = self.own('settings = 1\n[tiers]\nhardest = { harness = "h", model = "strongest" }\n'
-                       '[roles]\nreviewer = { harness = "other", model = "m", effort = "high" }\n'
+        own = self.own('settings = 1\n[roles]\nlead = { steps-up-to = "strongest" }\n'
+                       'reviewer = { harness = "other", model = "m", effort = "high" }\n'
                        '[limits]\nissues-per-run = 1\n')
         found = settings.load(env=self.env, own_file=own)
         self.assertEqual(found.limits.issues_per_run, 1)
         self.assertEqual(found.limits.runs_before_handing_back, 3)
         self.assertEqual(found.reviewer.said(), "other, m, effort high")
-        self.assertEqual(found.lead.said(), "claude-code, opus, tier heavy")
+        self.assertEqual(found.lead.said(), "claude-code, opus")
+        self.assertEqual(found.lead_steps_up_to, "strongest")
         self.assertEqual(found.own_file, str(own))
 
     def test_a_project_sets_only_what_a_project_may(self):
@@ -79,11 +82,14 @@ class Refusals(WithFolder):
         self.assertIn("nonsense", str(caught.exception))
         self.assertIn("issues-per-run", str(caught.exception))
 
-    def test_a_role_on_a_tier_that_is_not_there(self):
-        self.refused('[roles]\nlead = { tier = "colossal" }\n', "no such tier")
+    def test_tiers_and_helpers_are_no_longer_settings(self):
+        self.refused('[roles]\nlead = { tier = "heavy" }\n', "roles.lead.tier: is not a key")
+        self.refused('[tiers]\nlight = { harness = "h", model = "m" }\n', "tiers: is not a key")
+        self.refused('[helpers]\nlight = { model = "m" }\n', "helpers: is not a key")
 
-    def test_a_tier_that_names_a_tier(self):
-        self.refused('[tiers]\nlight = { tier = "heavy" }\n', "not another tier")
+    def test_a_role_changed_in_part_keeps_the_rest(self):
+        found = settings.load(env=self.env, own_file=self.own('[roles.reviewer]\nmodel = "another"\n'))
+        self.assertEqual(found.reviewer.said(), "claude-code, another")
 
     def test_a_window_badly_written(self):
         self.refused('[[windows]]\nname = "n"\ndays = ["monday"]\nfrom = "02:00"\nuntil = "08:00"\n', "is not a day")
