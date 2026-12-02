@@ -175,7 +175,7 @@ An issue is the whole of what a worker is given. It starts with no memory of the
 
 How it is used:
 
-- **Before claiming**, Vesper checks the parts are there. This is a check of form, done by the coordinator, not a judgement by a model.
+- **Before claiming**, Vesper checks the parts are there. This is a check of form, done by the runner's code, not a judgement by a model.
 - **An issue that fails it is not taken and not guessed at.** Vesper writes once what is missing, in the fixed form below, and leaves the issue as it is. It looks again only after the issue has been edited.
 
   ```

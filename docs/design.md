@@ -219,7 +219,7 @@ For each issue: the runner makes a worktree of its own from the current main bra
 
 ## 8. Order of building
 
-1. The coordinator's skeleton with `--dry`: read `vesper.yml`, pick, and say what it would do.
+1. The runner's skeleton with `--dry`: read `vesper.yml`, pick, and say what it would do.
 2. One harness adapter, one worker, the claim and the handoff.
 3. The window, the hard stop, the switch, the schedule on one operating system.
 4. The reviewer and the report.
