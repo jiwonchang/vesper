@@ -2,86 +2,98 @@
 
 Vesper is general; a project is particular. This page is everything the two have to agree on, and it is deliberately small. Whatever is not here is the project's own business.
 
-**Status: a design. Nothing reads `vesper.yml` yet.** It will change as the runner is built and first used; the version number at the top of the file says which form a project wrote for.
+**Status: partly built.** `vesper run --dry` reads `vesper.toml`, checks issues for their parts (part 5) and reads Vesper's comments (part 4); nothing yet writes a comment, sets the signals of part 2 or reads the answers of part 3. The contract will change as the runner is built and first used; the number at the top of the file says which form a project wrote for.
 
 There are six parts: the settings file, the two directions of signals, the comments Vesper writes, what an issue must say, and the working guide a project keeps.
 
-## 1. The settings file: `vesper.yml`
+## 1. The settings file: `vesper.toml`
 
 At the root of the project's repository. It answers the questions Vesper cannot answer by itself.
 
-```yaml
-contract: 1
+```toml
+contract = 1
 
-# The documents that are this project's rules. Vesper reads them before it does anything, as
-# any session working in the project would.
-rules:
-  - CLAUDE.md
-  - docs/process.md
+# The documents that are this project's rules. Every worker and reviewer is told to read them
+# before it does anything, whatever its harness loads by itself.
+rules = ["CLAUDE.md", "docs/process.md"]
 
 # The project's working guide (part 6): how to build, run, test and diagnose here. Read before
 # any work is started.
-guide:
-  - docs/testing.md
-  - docs/environment.md
+guide = ["docs/testing.md", "docs/environment.md"]
 
 # What a worker may read outside the repository, and what it may never touch. Paths on the
 # maintainer's computer may be given through environment variables, so that none is written here.
-reads:
-  - ${VENDOR_SOURCE}              # read only; nothing from it is copied into the repository
-never:
-  - ${PRODUCTION_DATA}
-
-# What the project calls each thing. The left side is fixed; the right side is the project's
-# own label, so a project that already has labels keeps them.
-labels:
-  ready: agent-ok                # Vesper may take this issue
-  hands-off: needs-maintainer    # needs a person's judgement or decision; Vesper leaves it
-  live-check: needs-live-test    # must be verified in the real environment before it is done
-  critical: critical             # taken first; the maintainer is told at once
-  claimed: in-progress           # a session has it
-  prepared: ready-for-review     # built, and waiting for the maintainer to look
-
-# How to verify. Each is a command run from the repository's root.
-verify:
-  quick:                         # needs nothing shared; may run at any time
-    run: npm test
-    longest: 5m
-  live:                          # needs something only one session may use at a time
-    run: scripts/test-on-device.sh
-    longest: 10m
-    exclusive: true              # the project's own command does the taking of turns (part 2)
-  everything:                    # the whole of the project's checks, to show nothing else broke
-    run: npm run test:all
-    longest: 20m
-  clean:                         # static analysis and the linter; Vesper compares before and after
-    run: npm run lint -- --format json
-    longest: 5m
-
-# How each kind of work may end. Nothing is "done" without the maintainer unless it is listed.
-finish:
-  done:                          # verified, reviewed and merged by Vesper
-    - kind: fix
-      needs: [quick, live]       # which verifications must pass
-      largest-change: 200        # lines; beyond this it is prepared instead
-      never-touching:            # paths that always wait for the maintainer
-        - "src/billing/**"
-        - "docs/rules/**"
-  prepared:                      # everything else that is marked ready
-    - kind: feature
-    - kind: improvement
-  trial: true                    # while true, nothing is "done": all of it is prepared
-
-# How much, and when.
-limits:
-  issues-per-run: 3
-  runs-before-handing-back: 3    # an issue that resists this many runs goes to hands-off
+reads = ["${VENDOR_SOURCE}"]      # read only; nothing from it is copied into the repository
+never = ["${PRODUCTION_DATA}"]
 
 # Where the project keeps its record of changes, if work is to add a line to it.
-changelog: CHANGELOG.md
+changelog = "CHANGELOG.md"
+
+# What the project calls each thing. The left side is fixed; the right side is the project's
+# own label, so a project that already has labels keeps them. The first four must be given;
+# the last two only by a project that has such a thing.
+[labels]
+ready = "agent-ok"                # Vesper may take this issue
+claimed = "in-progress"           # a session has it
+prepared = "ready-for-review"     # built, and waiting for the maintainer to look
+hands-off = "needs-maintainer"    # needs a person's judgement or decision; Vesper leaves it
+live-check = "needs-live-test"    # must be verified in the real environment before it is done
+critical = "critical"             # taken first; the maintainer is told at once
+
+# How to verify. Each is a command run from the repository's root, with the longest it may take.
+[verify.quick]                    # needs nothing shared; may run at any time
+run = "npm test"
+longest = "5m"
+
+[verify.live]                     # needs something only one session may use at a time
+run = "scripts/test-on-device.sh"
+longest = "10m"
+exclusive = true                  # the project's own command does the taking of turns (part 2)
+
+[verify.everything]               # the whole of the project's checks, to show nothing else broke
+run = "npm run test:all"
+longest = "20m"
+
+[verify.clean]                    # static analysis and the linter; Vesper compares before and after
+run = "npm run lint -- --format json"
+longest = "5m"
+
+# How each kind of work may end. Nothing is "done" without the maintainer unless it is listed.
+[finish]
+trial = true                      # while true, nothing is "done": all of it is prepared
+
+[[finish.done]]                   # verified, reviewed and merged by Vesper
+kind = "fix"
+needs = ["quick", "live"]         # which verifications must pass
+largest-change = 200              # lines; beyond this it is prepared instead
+never-touching = [                # paths that always wait for the maintainer
+  "src/billing/**",
+  "docs/rules/**",
+]
+
+[[finish.prepared]]               # everything else that is marked ready
+kind = "feature"
+
+[[finish.prepared]]
+kind = "improvement"
+
+# How much, and when.
+[limits]
+issues-per-run = 3
+runs-before-handing-back = 3      # an issue that resists this many runs goes to hands-off
 ```
 
-A worker always may read the whole repository, and writes only in its own worktree; `reads` adds to the first and nothing adds to the second. A project need not write all of it. Without a `finish.done` section nothing is ever merged by Vesper; without `verify.live` there is nothing exclusive to take turns at.
+A worker always may read the whole repository, and writes only in its own worktree; `reads` adds to the first and nothing adds to the second.
+
+**A project need not write all of it.** The least is `contract` and the four labels that must be given. Without a `finish.done` section nothing is ever merged by Vesper; without `verify.live` there is nothing exclusive to take turns at; without `verify.everything` or `verify.clean` the measure that rests on it reads "not measured here"; with no `verify` at all nothing can be shown to be right, so everything is handed back.
+
+**The file is TOML, and is read strictly.**
+
+- Plain keys (`contract`, `rules`, `guide`, `reads`, `never`, `changelog`) come before the first `[table]`: after a table's heading, a key belongs to that table.
+- Text goes in double quotes. A Windows path goes in single quotes, so that its backslashes are taken as they are: `'C:\Tools\thing'`.
+- A length of time is a number and a unit: `"90s"`, `"5m"`, `"2h"`, `"1d"`.
+- A key Vesper does not know, a value of the wrong kind, a `needs` that names no verification, one label given for two things, or an environment variable that is not set: each has the file refused, with everything wrong in it said at once. Nothing is passed over, because a mistyped key here does harm quietly.
+- Of Vesper's settings a project may set `limits.issues-per-run`, `limits.runs-before-handing-back`, `limits.new-issues-per-run` and `finish.trial`. Anything else is the maintainer's to set, and what is personal (windows, paths on a computer) is refused here.
 
 ## 2. What Vesper tells the project's commands
 
@@ -142,13 +154,15 @@ Nothing else broken: <the project's whole verification, before and after>
 Size: <lines and files changed>
 Clean: <what static analysis reports on the changed lines; unused code left: none | ...>
 Review: <what the reviewer raised, and what became of each point>
-Cost: <time from claim to result; spent; tier started at and finished at>
+Cost: <time from claim to result; spent; the model that led it, and whether it had stepped up>
 For the maintainer: <how to try it; what to decide> (prepared and handed back only)
 ```
 
-The lines from "Nothing else broken" to "Cost" are Vesper's measures of its own work (its `docs/process.md`, section 5). They come from the project's commands and from the reviewer, not from the worker's own account. A project that has no static analysis says so in `vesper.yml`, and that line then reads "not measured here".
+The lines from "Nothing else broken" to "Cost" are Vesper's measures of its own work (its `docs/process.md`, section 5). They come from the project's commands and from the reviewer, not from the worker's own account. A project that has no static analysis gives no `verify.clean` in `vesper.toml`, and that line then reads "not measured here".
 
-A claim with no later comment for a day has lapsed, and the issue may be taken again.
+A claim with no later comment for a day has lapsed, and the issue may be taken again. A handoff lets go of the claim: the claimed label comes off with it, and the issue may be taken by the next run whether or not it did.
+
+Vesper counts a comment as its own only if it has one of these first lines **and** was written by the account Vesper acts under. The same words typed by anybody else are an ordinary comment.
 
 **An issue Vesper opens** for something found outside its task has the parts of part 5 and begins:
 
@@ -175,11 +189,13 @@ An issue is the whole of what a worker is given. It starts with no memory of the
 
 How it is used:
 
-- **Before claiming**, Vesper checks the parts are there. This is a check of form, done by the runner's code, not a judgement by a model.
-- **An issue that fails it is not taken and not guessed at.** Vesper writes once what is missing, in the fixed form below, and leaves the issue as it is. It looks again only after the issue has been edited.
+- **Before claiming**, Vesper checks the parts are there. This is a check of form, done by the runner's code, not a judgement by a model:
+  - Each part is a heading of the issue (`#` to `######`) that begins with the part's name; for the first two parts, with "What is wrong" or "What is wanted", and with "How to see". Capitals and punctuation do not matter, and more words may follow ("How to see where it stands"). A heading inside a block of code is not one.
+  - All eight headings must be there. Under one that may be "not known", anything or nothing will do. Under the others there must be an answer: nothing, "not known", "unknown", or the "_No response_" an issue form leaves in an empty part, is not one.
+- **An issue that fails it is not taken and not guessed at.** Vesper writes once what is missing, in the fixed form below, and leaves the issue as it is. Every run looks again; it writes again only when what is missing has changed.
 
   ```
-  **Vesper: not taken** at <time>, run <id>. Missing: <the parts>.
+  **Vesper: not taken** at <time>, run <id>. Missing: <part> (no such heading | not answered); <part> (...).
   ```
 
 - **An issue with no known cause is a fair issue.** Its result may then be a finding (the cause, shown) and a proposal, with the fix left for a second run or for the maintainer.
@@ -188,7 +204,7 @@ How it is used:
 
 ## 6. The working guide
 
-What is true of every issue belongs in the project, written once, and not in each issue. A project names its guide in `vesper.yml` (`guide:`), and it must answer:
+What is true of every issue belongs in the project, written once, and not in each issue. A project names its guide in `vesper.toml` (`guide`), and it must answer:
 
 | Question | For example |
 |---|---|
@@ -218,4 +234,4 @@ A project that already has these documents names them; it need not write new one
 
 - **How the project tests, builds or deploys.** Only the commands' names and their answers.
 - **The project's rules.** Vesper reads them from the documents the project names and follows them as written. Where a rule and this contract disagree, the project's rule wins.
-- **Anything private.** A project's contents, its issues' text and its maintainer's details do not come into this repository; `vesper.yml` lives in the project.
+- **Anything private.** A project's contents, its issues' text and its maintainer's details do not come into this repository; `vesper.toml` lives in the project.

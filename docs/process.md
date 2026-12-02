@@ -7,7 +7,7 @@ The rules for work on this repository. They are the maintainer's general ones, a
 One item, one branch, one pull request.
 
 1. Branch from an up-to-date `main`, named for the item. If the folder is not on a clean, current `main`, another session is working there: leave it and use a git worktree of your own.
-2. Make the change and verify it by running it. A change to the contract is checked against at least one real `vesper.yml`.
+2. Make the change and verify it by running it. `python -m unittest` passes, and a change to behaviour comes with a test of it. A change to the contract is checked against at least one real `vesper.toml`.
 3. Add a line under "Unreleased" in `CHANGELOG.md`, ending with a link to the pull request.
 4. Commit only the files you changed, by name. Every commit passes the private-information check (`CLAUDE.md`).
 5. Open a pull request that says what changed, what was tested and what was not. Merging waits for the maintainer.
@@ -28,9 +28,9 @@ One item, one branch, one pull request.
 - The number records order, not size. Size is told by the release's name and notes.
 - A change that leaves Vesper as it was for a user (notes, tools for developing it) has no version; it goes out with the next release.
 
-**Stage labels:** `0.x.y-prealpha` until a whole run works from start to finish; then `1.0.0-alpha.N`, `1.0.0-beta.N`, `1.0.0-rc.N`, counting builds towards the version named.
+**Stage labels:** `0.x.y-prealpha` until a whole run works from start to finish (Python's packaging has no such word, so the package itself says `0.x.y.devN`); then `1.0.0-alpha.N`, `1.0.0-beta.N`, `1.0.0-rc.N`, counting builds towards the version named.
 
-**The contract has a number of its own** (`contract: 1` in a project's `vesper.yml`). It goes up only when a `vesper.yml` written for the old number would stop working. A release that raises it says so first in its notes, with what a project must change.
+**The contract has a number of its own** (`contract = 1` in a project's `vesper.toml`). It goes up only when a `vesper.toml` written for the old number would stop working. A release that raises it says so first in its notes, with what a project must change.
 
 ## 3. Releases
 
@@ -60,7 +60,7 @@ Adopted by the maintainer on 2026-12-01. Vesper's work is measured against the y
 | Size | Lines and files changed |
 | Clean | What the project's static analysis and linter report on the changed lines, before and after. Unused code counted by itself |
 | The review | What the reviewer raised, and what became of each point |
-| Cost | Time from claim to result; what the harness reports was spent; the tier it started at and the tier it finished at |
+| Cost | Time from claim to result; what the harness reports was spent; the model that led it, and whether it had stepped up |
 
 **Afterwards, by what happens to it**, gathered at each trial's end and before each release:
 

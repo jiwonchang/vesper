@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vesper"
+dynamic = ["version"]
+description = "An agent that works through a repository's backlog while its maintainer is away."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+# None, and meant to stay so: the standard library first, and each dependency added only for
+# a reason written down (docs/design.md, section 6).
+dependencies = []
+
+[project.scripts]
+vesper = "vesper.cli:main"
+
+[tool.setuptools]
+packages = ["vesper", "vesper.config"]
+
+[tool.setuptools.package-data]
+"vesper.config" = ["*.toml"]
+
+[tool.setuptools.dynamic]
+version = { attr = "vesper.__version__" }

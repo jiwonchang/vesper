@@ -1,0 +1,55 @@
+# Vesper's settings as they come. Everyone gets this file; it holds nothing about any one
+# person, computer or project.
+#
+# Three files are read, each laid over the one before:
+#   1. this one                                   (shipped with Vesper)
+#   2. the maintainer's own settings              (on their computer only; see settings.example.toml)
+#   3. a project's vesper.toml, for the few things a project may set for itself (marked below)
+#
+# A key given in a later file replaces the same key here; anything not given stays as it is.
+
+settings = 1
+
+# --- Which model does what ------------------------------------------------------------------
+# A harness is the program that runs a model with tools. A model's name is the harness's own
+# short name for it, so that it follows the harness as its models change.
+
+# The lead: one for each issue, started inside the project. It does the work, and whether it
+# hands parts of it to subagents, and on which models, is its harness's own business.
+[roles.lead]
+harness = "claude-code"
+model = "opus"
+# steps-up-to = "<a stronger model>"   # leads the next attempt at an issue this one could not finish
+
+# The reviewer: a fresh run that did not do the work. A different model from the lead's, or a
+# different harness, sees more than its twin would; set one in your own settings.
+[roles.reviewer]
+harness = "claude-code"
+model = "opus"
+
+# --- How much, and when ---------------------------------------------------------------------
+# No windows are given here, and none may be: when a computer is free is its owner's to say.
+# Until the maintainer sets one in their own settings, Vesper never runs.
+
+[limits]
+issues-per-run = 3              # [a project may set this]
+runs-before-handing-back = 3    # [a project may set this]
+stop-new-work-before-end = "20m"
+claim-lapses-after = "24h"
+minutes-per-issue = 90
+new-issues-per-run = 5          # faults and work found outside the task  [a project may set this]
+
+# --- What is finished without the maintainer -------------------------------------------------
+[finish]
+trial = true                    # nothing is merged by Vesper until a project says otherwise  [a project may set this]
+
+# --- The report -----------------------------------------------------------------------------
+[report]
+keep = "file"                   # always written to a file on the maintainer's computer
+send = "none"                   # none | mail | issue. Where to, and how, are personal: set them in your own settings
+
+# --- Safety ---------------------------------------------------------------------------------
+[safety]
+act-only-on-labels-from = "maintainers"   # who must have marked an issue ready
+network = "allowed-list"                  # a worker reaches only what its task needs
+check-public-text = true                  # what Vesper writes in public is checked for private information
