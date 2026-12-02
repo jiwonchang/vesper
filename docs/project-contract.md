@@ -25,6 +25,13 @@ guide:
   - docs/testing.md
   - docs/environment.md
 
+# What a worker may read outside the repository, and what it may never touch. Paths on the
+# maintainer's computer may be given through environment variables, so that none is written here.
+reads:
+  - ${VENDOR_SOURCE}              # read only; nothing from it is copied into the repository
+never:
+  - ${PRODUCTION_DATA}
+
 # What the project calls each thing. The left side is fixed; the right side is the project's
 # own label, so a project that already has labels keeps them.
 labels:
@@ -74,7 +81,7 @@ limits:
 changelog: CHANGELOG.md
 ```
 
-A project need not write all of it. Without a `finish.done` section nothing is ever merged by Vesper; without `verify.live` there is nothing exclusive to take turns at.
+A worker always may read the whole repository, and writes only in its own worktree; `reads` adds to the first and nothing adds to the second. A project need not write all of it. Without a `finish.done` section nothing is ever merged by Vesper; without `verify.live` there is nothing exclusive to take turns at.
 
 ## 2. What Vesper tells the project's commands
 
