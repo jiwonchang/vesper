@@ -184,6 +184,17 @@ What is true of every issue belongs in the project, written once, and not in eac
 | What must be asked for or left alone? | Shared things, protected paths, steps only the maintainer may take |
 | Where is what the project knows? | The index of its notes |
 
+**What goes in the issue, and what in the guide.** The test is whether it is true of this issue only.
+
+| In the issue | In the guide, and linked from the issue |
+|---|---|
+| The exact command for this issue, with its options, ready to run | What the command is, what each option does, what it needs in place, how long it takes |
+| Which line of the result shows this problem, and what a good and a bad value look like here | Where results are left, what every line means, which log holds what |
+| The files and tools that bear on this problem | How each tool is used |
+| The link to the guide's section for each of these, by its heading | The sections themselves |
+
+So an issue can be acted on from its own text by someone who knows the project, and by anyone else after reading the sections it links. A how-to is never copied into an issue: a copy in a hundred issues goes stale in a hundred places. If an issue needs a how-to the guide lacks, the guide is extended first and the issue links to it. A link names a section, not only a document; `vesper doctor` reports a link that leads nowhere.
+
 A project that already has these documents names them; it need not write new ones. `vesper doctor` reports a project with no guide, and an issue form that lacks the headings of part 5.
 
 ## What is deliberately not in the contract
