@@ -78,3 +78,7 @@ git config user.email <id>+<login>@users.noreply.github.com
 ## Plan
 
 The order of building, and the list of things an unattended agent must get right (safety, reliability, cost, working with people, scale), are in [docs/design.md](docs/design.md), sections 7 and 8.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
