@@ -11,12 +11,12 @@ from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from vesper import VesperError, harness, issues, places, public, task, when
+from vesper import VesperError, harness, issues, places, public, task, when, window
 from vesper.contract import Contract
 from vesper.git import Git
 from vesper.harness import BROKE, OUT_OF_TIME, Order, Outcome
 from vesper.host import Issue, Repository
-from vesper.settings import Settings
+from vesper.settings import ANY, Settings
 
 
 @dataclass(frozen=True)
@@ -118,15 +118,20 @@ def one(issue: Issue, project: Path, repository: Repository, contract: Contract,
 
         longest = timedelta(minutes=settings.limits.minutes_per_issue)
         must_finish_by = clock() + longest
-        told = task.text(issue, contract, run, branch, must_finish_by, notes_folder)
+        entry = window.entry_for(project, settings)
+        any_command = entry is not None and entry.commands == ANY
+        told = task.text(issue, contract, run, branch, must_finish_by, notes_folder, any_command)
         (record / "task.md").write_text(told, encoding="utf-8")
         order = Order(
             task=told, folder=folder, engine=settings.lead, longest=longest,
             reads=contract.reads, never=contract.never,
             may_run=tuple(each.run for each in contract.verify.values()), notes=notes_folder,
+            any_command=any_command,
             env={"VESPER_UNATTENDED": "1", "VESPER_MUST_FINISH_BY": must_finish_by.isoformat(timespec="seconds")})
         say(f"  #{issue.number}: a worker is started ({settings.lead.said()}); it is stopped at "
-            f"{when.stamp(must_finish_by)} at the latest.")
+            f"{when.stamp(must_finish_by)} at the latest. It may run "
+            + ("any command: the maintainer's settings say so for this project." if any_command
+               else "only the commands a list allows."))
         outcome = (adapter or harness.adapter(settings.lead.harness, record)).start(order, look_in=reports.look)
         reports.look(last=True)
         (record / "harness-output.txt").write_text(outcome.raw or outcome.said, encoding="utf-8")

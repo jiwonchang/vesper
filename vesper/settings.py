@@ -18,6 +18,10 @@ from vesper.reading import Problems, Table, read_toml
 
 FORM = 1
 
+# What a worker may run (docs/design.md, section 5). LISTED: only the commands a list allows.
+# ANY: any command at all, which only the owner of a computer can grant, project by project.
+LISTED, ANY = "listed", "any"
+
 # The settings a project may give in its vesper.toml. The same keys are marked
 # "[a project may set this]" in defaults.toml, and a test holds the two together.
 PROJECT_MAY_SET = (
@@ -58,6 +62,8 @@ class Window:
 class ProjectEntry:
     path: str
     windows: tuple[str, ...]
+    # Which commands a worker may run in this project on this computer: LISTED, or ANY.
+    commands: str = "listed"
 
 
 @dataclass(frozen=True)
@@ -180,12 +186,13 @@ def _read(data: dict, problems: Problems, whole: bool, personal_allowed: bool) -
     for table in top.tables("projects"):
         path = table.text("path", required=True)
         its_windows = table.texts("windows") or ()
+        commands = table.text("commands", one_of=(LISTED, ANY)) or LISTED
         table.close()
         for name in its_windows:
             if whole and name not in names:
                 problems.add(table.at("windows"), f"names the window {name!r}, and there is no such window")
         if path:
-            projects.append(ProjectEntry(path, its_windows))
+            projects.append(ProjectEntry(path, its_windows, commands))
 
     if not personal_allowed:
         for key, why in PERSONAL.items():

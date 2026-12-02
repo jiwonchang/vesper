@@ -76,19 +76,27 @@ DESCRIPTION = "pull-request.md"
 
 
 def text(issue: Issue, contract: Contract, run: str, branch: str, must_finish_by: datetime,
-         notes: Path | None = None) -> str:
-    """The whole of what the worker is told. `notes` is the folder it reports into as it works."""
+         notes: Path | None = None, any_command: bool = False) -> str:
+    """The whole of what the worker is told. `notes` is the folder it reports into as it works;
+    `any_command` is whether the maintainer lets a worker run any command in this project."""
     said = [
         f"You are working unattended, started by Vesper (run {run}) for the maintainer of this repository. "
         "Nobody is at the keyboard: no question will be answered and nothing will be approved while you work. "
         "Where you would ask, decide if the project's rules let you decide; otherwise stop and say what needs "
         "deciding.",
         "",
-        "You may edit files in your own folder, and run only the commands a list allows. Run one command at a "
-        "time: a line that strings several together is refused whole if any part of it is not allowed, so a "
-        "refusal of such a line says nothing about its parts. When a single command is refused, that is the "
-        "answer: do not look for another way to do the same thing. Go on with what you can do, and say what "
-        "was refused and what it kept you from.",
+        *(["You may edit files in your own folder and run the commands the work needs, as a session of this "
+           "project does: the maintainer has allowed a worker here any command, so that nothing keeps you from "
+           "building and testing. Nobody is checking each one, so the project's rules about what must never be "
+           "touched are yours alone to keep. A few things are still refused (pushing, and writing to the code "
+           "host). When something is refused, that is the answer: do not look for another way to do the same "
+           "thing. Go on with what you can do, and say what was refused and what it kept you from."]
+          if any_command else
+          ["You may edit files in your own folder, and run only the commands a list allows. Run one command at a "
+           "time: a line that strings several together is refused whole if any part of it is not allowed, so a "
+           "refusal of such a line says nothing about its parts. When a single command is refused, that is the "
+           "answer: do not look for another way to do the same thing. Go on with what you can do, and say what "
+           "was refused and what it kept you from."]),
         "",
         f"Your task is issue #{issue.number} of this repository, given in full below. Work on it as any "
         "session of this project does: the project's own rules and documents apply to you as written.",

@@ -43,6 +43,8 @@ def rule_path(path: str) -> str:
 
 def permissions(order: Order) -> dict:
     allow = list(ALWAYS_ALLOWED) + [f"Bash({command}{rest})" for command in order.may_run for rest in ("", " *")]
+    if order.any_command:
+        allow.append("Bash")        # every command, without asking. The denials below still stand.
     deny = list(NEVER_ALLOWED)
     for folder in order.reads:
         allow.append(f"Read({rule_path(folder)}/**)")

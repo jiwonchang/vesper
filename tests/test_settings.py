@@ -99,6 +99,9 @@ class Refusals(WithFolder):
     def test_a_project_given_a_window_that_is_not_there(self):
         self.refused('[[projects]]\npath = "/p"\nwindows = ["night"]\n', "no such window")
 
+    def test_what_a_worker_may_run_is_listed_or_any(self):
+        self.refused('[[projects]]\npath = "/p"\ncommands = "everything"\n', "must be one of listed, any")
+
     def test_another_form_of_the_settings(self):
         self.refused("settings = 2\n", "reads form 1")
 

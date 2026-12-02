@@ -30,6 +30,7 @@ class Order:
     reads: tuple[str, ...] = ()     # folders outside `folder` it may read, and only read
     never: tuple[str, ...] = ()     # paths it may not touch at all
     may_run: tuple[str, ...] = ()   # commands it may run, each with any options after it
+    any_command: bool = False       # it may run any command at all: the maintainer's choice for a project
     notes: Path | None = None       # a folder outside `folder` it may also write in: its notes as it works
     env: dict = field(default_factory=dict)   # added to the environment it is started in
 

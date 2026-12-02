@@ -7,7 +7,7 @@ from datetime import timedelta
 from pathlib import Path
 from unittest import mock
 
-from vesper import harness, task
+from vesper import VesperError, harness, task
 from vesper.contract import Contract
 from vesper.harness import ENDED, OUT_OF_TIME, Order
 from vesper.harness.claude_code import permissions, rule_path
@@ -111,6 +111,45 @@ class Reporting(WithProject):
         self.assertIn("Report as you work.", order.task)
         self.assertIn(task.DESCRIPTION, order.task)
         self.assertNotIn(str(order.folder), str(order.notes))
+
+
+class AnyCommand(WithProject):
+    """A maintainer may let a worker run any command in one project, in their own settings only."""
+
+    def allowed(self, own):
+        (self.folder / "own.toml").write_text(own, encoding="utf-8")
+        self.env["VESPER_SETTINGS"] = str(self.folder / "own.toml")
+        worker = Worker()
+        self.once(WritingHost([issue(4)]), worker)
+        return worker.orders[0]
+
+    def test_by_default_only_what_a_list_allows(self):
+        order = self.allowed("")
+        self.assertFalse(order.any_command)
+        self.assertIn("run only the commands a list allows", order.task)
+        self.assertNotIn("Bash", permissions(order)["allow"])
+
+    def test_for_the_project_the_maintainer_names(self):
+        order = self.allowed(f"[[projects]]\npath = '{self.project}'\ncommands = \"any\"\n")
+        self.assertTrue(order.any_command)
+        self.assertIn("the maintainer has allowed a worker here any command", order.task)
+        self.assertNotIn("only the commands a list allows", order.task)
+        rules = permissions(order)
+        self.assertIn("Bash", rules["allow"])
+        # What is Vesper's to do stays refused, and the project's paths are still named.
+        self.assertIn("Bash(git push *)", rules["deny"])
+        self.assertIn("Bash(gh pr create *)", rules["deny"])
+
+    def test_not_for_another_project(self):
+        order = self.allowed(f"[[projects]]\npath = '{self.folder / 'another'}'\ncommands = \"any\"\n")
+        self.assertFalse(order.any_command)
+
+    def test_it_is_not_a_projects_to_grant(self):
+        (self.project / "vesper.toml").write_text(
+            (self.project / "vesper.toml").read_text(encoding="utf-8").replace("contract = 1", 'contract = 1\ncommands = "any"'),
+            encoding="utf-8")
+        with self.assertRaisesRegex(VesperError, "commands: is not a key"):
+            self.once(WritingHost([issue(4)]), Worker())
 
 
 class LookingIn(unittest.TestCase):

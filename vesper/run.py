@@ -88,6 +88,10 @@ def dry(project: Path, now: datetime, env: dict | None = None, host=None, say=pr
         say(f"  One worker for each issue, started inside the project: {settings.lead.said()}."
             + (f" An issue it could not finish is led next time by {settings.lead_steps_up_to}."
                if settings.lead_steps_up_to else ""))
+        entry = window.entry_for(project, settings)
+        say("  A worker here may run " + ("any command: the maintainer's settings say so for this project."
+                                           if entry is not None and entry.commands == all_settings.ANY
+                                           else "only the commands a list allows."))
         say(f"  The review: {settings.reviewer.said()}"
             + (": the same harness and model as the worker, where a different one would see more." if same else "."))
         _say_verifications(contract, say)
