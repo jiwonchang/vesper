@@ -14,7 +14,7 @@ What each release of Vesper contains, newest first, and above them what has been
 - Settings in three layers: what Vesper ships with (`config/defaults.yml`), a maintainer's own, never shared (`config/settings.example.yml` to start from), and a project's.
 - A check at every commit that nothing personal, private or secret goes in (`tools/check-private.ps1`).
 - The MIT licence. Vesper is to be written in Python.
-- Proposed: how Vesper learns from its work. Each result says what was learned, and a lesson worth keeping is proposed as a change to the project's guide, reviewed like code (`docs/design.md`, section 7).
+- Vesper has no way of working of its own: a worker follows the project's rules and guide as a native session would, including rules about building tests and keeping the guide current (`docs/design.md`, section 7).
 - Decided for now: Vesper acts under the maintainer's own sign-in and keeps no account or token; how it works in a repository; a worker may read beyond the guide, within what the project lists (`docs/design.md`, section 7).
 - The contract says what an issue must hold before Vesper takes it (what is wrong, how to see it, what is known, where to begin, done when, limits), and what working guide a project keeps (`docs/project-contract.md`, parts 5 and 6).
 - Sending mail: a report or an alert to any addresses, from an account of the maintainer's own (`tools/send-mail.ps1`, `docs/mail.md`). Tested against a stand-in server only.

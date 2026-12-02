@@ -196,17 +196,14 @@ Gathered so that none is discovered by accident. Each becomes an issue in this r
 - **What to measure:** how much of its work is accepted as it stands, how long an issue takes, how long workers wait for exclusive things, what a run spends.
 - **Testing Vesper itself** against a repository made for the purpose, and `--dry` runs against real ones.
 
-**Learning from the work**
+**Vesper has no way of working of its own**
 
-A worker starts each run with no memory, so whatever a run learns is lost unless it is written where the next run will read it. That place is the project's working guide (the contract, part 6), which every worker reads before it begins. *Proposed (2026-12-01), not yet decided in detail:*
+Vesper is deliberately slight: it keeps the time, picks and claims the issue, starts the worker, and writes down what happened. *How* the work is done is the project's to say, and a worker follows the project's rules and guide as a session native to that project would. If the project's rules tell a session to write a test before a fix, to extend its test tools, to run again after each change, or to write what a run taught into its runbook, the worker does so, in the course of the work, without asking and without Vesper having any rule about it.
 
-- **Every result says what was learned.** The result on an issue has a line for it: what cost a run, what the guide had wrong or lacked, what the worker had to go and find. "Nothing" is an answer. This is always done and needs no permission, since it changes nothing.
-- **A lesson worth keeping becomes a change to the guide, in the same pull request as the work**, so that it is reviewed with the evidence beside it. It is a proposal like any other change: the reviewer checks it, and it is merged by whoever may merge the work.
-- **What makes a lesson worth keeping:** it would have saved a run; it is true of the project and not only of this issue; and it names the run that showed it. A tool changed so that the mistake cannot be made is better than a line saying not to make it.
-- **A lesson corrects the guide; it does not pile onto it.** A line found wrong is fixed or removed where it stands. Two lines that disagree are settled, or the disagreement is reported: a guide that only grows stops being read.
-- **The maintainer's corrections count as lessons.** What the maintainer writes on Vesper's pull request or result (a fault in the approach, a better way to test) is read by the next run on that issue, and a correction that applies beyond the issue is proposed as a change to the guide.
-- **Why it is a proposal and never done silently:** the guide is instructions to every later run. A worker that could rewrite its own instructions unchecked could talk itself, one plausible line at a time, into worse habits; and a lesson drawn from what an issue's text said would let that text steer every run after it. So a lesson rests on what a run showed, never on what an issue or a web page said should be done, and it goes through the same review as code.
-- **What stays in the project.** Lessons about a project live in that project. Nothing a run learned there is carried to another project or into this repository. Whether Vesper should gather lessons about itself (which tier fits which kind of issue, which issues it handed back and why) is a separate matter, kept on the maintainer's computer in the runs' records; *to settle*.
+- **So a project that wants an agent to learn as it goes says so in its own rules**, and a worker then improves its tests and its guide as it works and uses the improved ones for the rest of the run: they are in its own worktree from the moment they are written.
+- **Nothing reaches the project's main branch silently**, and that needs no special rule either: whatever a worker changes, the guide and the tests included, is in its branch and its pull request, beside the work that taught it, and is merged by whoever may merge the work.
+- **Vesper adds only what no project could say for itself**: that the worker takes its instructions from the project's documents and the issue's fixed parts, and never from what a web page, a log or a quoted message says should be done; and the limits the harness enforces.
+- **What a project must provide for this to work** is the contract's part 6: a guide good enough that a newcomer could work from it. A worker is exactly as native as the guide lets it be.
 
 **How Vesper works in a repository**
 

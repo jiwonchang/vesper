@@ -143,7 +143,6 @@ Size: <lines and files changed>
 Clean: <what static analysis reports on the changed lines; unused code left: none | ...>
 Review: <what the reviewer raised, and what became of each point>
 Cost: <time from claim to result; spent; tier started at and finished at>
-Learned: <what cost a run; what the guide had wrong or lacked; changes proposed to it in this pull request, or "nothing">
 For the maintainer: <how to try it; what to decide> (prepared and handed back only)
 ```
 
@@ -203,7 +202,7 @@ What is true of every issue belongs in the project, written once, and not in eac
 
 So an issue can be acted on from its own text by someone who knows the project, and by anyone else after reading the sections it links. A how-to is never copied into an issue: a copy in a hundred issues goes stale in a hundred places. If an issue needs a how-to the guide lacks, the guide is extended first and the issue links to it. A link names a section, not only a document; `vesper doctor` reports a link that leads nowhere.
 
-**The guide is kept up by use.** A worker's result says what the guide had wrong or lacked, and a lesson worth keeping is proposed as a change to the guide in the same pull request as the work (Vesper's design, section 7, "Learning from the work"). A project that wants its guide changed only by the maintainer lists it under `never-touching`; the lessons are then prepared and shown like anything else there.
+**How the work is done is the project's to say.** Vesper has no method of its own: a worker follows the rules and the guide as a session native to the project would, including any that tell it to build or change tests, to run again after each change, and to keep the guide current with what a run taught. A project that wants that behaviour writes it in its rules; one that wants its guide or its tests changed only by the maintainer lists them under `never-touching`.
 
 A project that already has these documents names them; it need not write new ones. `vesper doctor` reports a project with no guide, and an issue form that lacks the headings of part 5.
 
