@@ -143,6 +143,7 @@ Size: <lines and files changed>
 Clean: <what static analysis reports on the changed lines; unused code left: none | ...>
 Review: <what the reviewer raised, and what became of each point>
 Cost: <time from claim to result; spent; tier started at and finished at>
+Learned: <what cost a run; what the guide had wrong or lacked; changes proposed to it in this pull request, or "nothing">
 For the maintainer: <how to try it; what to decide> (prepared and handed back only)
 ```
 
@@ -201,6 +202,8 @@ What is true of every issue belongs in the project, written once, and not in eac
 | The link to the guide's section for each of these, by its heading | The sections themselves |
 
 So an issue can be acted on from its own text by someone who knows the project, and by anyone else after reading the sections it links. A how-to is never copied into an issue: a copy in a hundred issues goes stale in a hundred places. If an issue needs a how-to the guide lacks, the guide is extended first and the issue links to it. A link names a section, not only a document; `vesper doctor` reports a link that leads nowhere.
+
+**The guide is kept up by use.** A worker's result says what the guide had wrong or lacked, and a lesson worth keeping is proposed as a change to the guide in the same pull request as the work (Vesper's design, section 7, "Learning from the work"). A project that wants its guide changed only by the maintainer lists it under `never-touching`; the lessons are then prepared and shown like anything else there.
 
 A project that already has these documents names them; it need not write new ones. `vesper doctor` reports a project with no guide, and an issue form that lacks the headings of part 5.
 

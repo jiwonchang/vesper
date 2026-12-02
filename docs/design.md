@@ -196,6 +196,18 @@ Gathered so that none is discovered by accident. Each becomes an issue in this r
 - **What to measure:** how much of its work is accepted as it stands, how long an issue takes, how long workers wait for exclusive things, what a run spends.
 - **Testing Vesper itself** against a repository made for the purpose, and `--dry` runs against real ones.
 
+**Learning from the work**
+
+A worker starts each run with no memory, so whatever a run learns is lost unless it is written where the next run will read it. That place is the project's working guide (the contract, part 6), which every worker reads before it begins. *Proposed (2026-12-01), not yet decided in detail:*
+
+- **Every result says what was learned.** The result on an issue has a line for it: what cost a run, what the guide had wrong or lacked, what the worker had to go and find. "Nothing" is an answer. This is always done and needs no permission, since it changes nothing.
+- **A lesson worth keeping becomes a change to the guide, in the same pull request as the work**, so that it is reviewed with the evidence beside it. It is a proposal like any other change: the reviewer checks it, and it is merged by whoever may merge the work.
+- **What makes a lesson worth keeping:** it would have saved a run; it is true of the project and not only of this issue; and it names the run that showed it. A tool changed so that the mistake cannot be made is better than a line saying not to make it.
+- **A lesson corrects the guide; it does not pile onto it.** A line found wrong is fixed or removed where it stands. Two lines that disagree are settled, or the disagreement is reported: a guide that only grows stops being read.
+- **The maintainer's corrections count as lessons.** What the maintainer writes on Vesper's pull request or result (a fault in the approach, a better way to test) is read by the next run on that issue, and a correction that applies beyond the issue is proposed as a change to the guide.
+- **Why it is a proposal and never done silently:** the guide is instructions to every later run. A worker that could rewrite its own instructions unchecked could talk itself, one plausible line at a time, into worse habits; and a lesson drawn from what an issue's text said would let that text steer every run after it. So a lesson rests on what a run showed, never on what an issue or a web page said should be done, and it goes through the same review as code.
+- **What stays in the project.** Lessons about a project live in that project. Nothing a run learned there is carried to another project or into this repository. Whether Vesper should gather lessons about itself (which tier fits which kind of issue, which issues it handed back and why) is a separate matter, kept on the maintainer's computer in the runs' records; *to settle*.
+
 **How Vesper works in a repository**
 
 For each issue: the coordinator makes a worktree of its own from the current main branch, on a branch `vesper/<issue number>-<a few words>`, and never touches the maintainer's folder or another session's worktree. The worker edits, verifies and commits there, and the project's own commit hooks run as for anyone. The coordinator pushes the branch, opens a draft pull request, and writes the claim, the handoff or the result on the issue. It merges only what the project's contract lets it finish. It never pushes to the main branch directly, never rewrites history, and never skips a hook. When the pull request is merged or closed, the worktree and the branch are cleared away if the project's rules allow.
