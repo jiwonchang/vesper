@@ -132,3 +132,28 @@ class LookingIn(unittest.TestCase):
     def test_without_a_notes_folder_nothing_is_said_of_reports(self):
         contract = Contract("vesper.toml", (), (), (), (), {"ready": "agent-ok"}, {}, (), (), None)
         self.assertNotIn("Report as you work", task.text(issue(4), contract, "R1", "vesper/4-x", NOW))
+
+
+class TheForms(unittest.TestCase):
+    """The contract shows the reports and the description's sections as tables; the worker is
+    told them from the code. They must be the same lists, in the same order."""
+
+    def rows(self, heading):
+        text = (Path(__file__).parent.parent / "docs" / "project-contract.md").read_text(encoding="utf-8")
+        table = text[text.index(heading):].split("\n\n")[0]
+        return [line.split("|")[1].strip().strip("*") for line in table.splitlines()[2:]]
+
+    def test_the_reports(self):
+        self.assertEqual(self.rows("| Report | When |"), [name for name, _, _ in task.REPORTS])
+
+    def test_the_sections_of_a_description(self):
+        self.assertEqual(self.rows("| Section | Fix |"), [name for name, _ in task.DESCRIPTION_SECTIONS])
+
+    def test_the_worker_is_told_every_one(self):
+        contract = Contract("vesper.toml", (), (), (), (), {"ready": "agent-ok"}, {}, (), (), None)
+        told = task.text(issue(4), contract, "R1", "vesper/4-x", NOW, Path("notes"))
+        for name, _, _ in task.REPORTS:
+            self.assertIn(f"- {name} (", told)
+        for name, _ in task.DESCRIPTION_SECTIONS:
+            self.assertIn(f"- {name}: ", told)
+        self.assertIn("do not write that it fixes or closes the issue", told)

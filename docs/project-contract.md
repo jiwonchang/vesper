@@ -139,6 +139,25 @@ Each comment Vesper writes has a fixed first line, so that the next run, a perso
 <the worker's own words: a test and what it showed, a suspicion, the cause, a change tried, the fix and how it was confirmed, a fault found outside the task>
 ```
 
+A report begins with its kind. The kinds, and which work has them (the maintainer's decision, 2026-12-01):
+
+| Report | When | What it holds | Fix | Improvement | New feature | Change |
+|---|---|---|---|---|---|---|
+| **Understanding** | At the start | How the task is read, what "done" will be checked by, the first step | yes | yes | yes | yes |
+| **Starting point** | Before any change | The fault reproduced (command, output); or the measurement as it stands; or what exists today and where the work attaches | reproduced | baseline | what exists | present behaviour, what depends on it |
+| **Test or check** | Each one that taught something | What was run, what it showed, what that means | yes | yes | yes | yes |
+| **Suspicion** | Taken up or dropped | The suspected cause or limit, the evidence, how it will be tested; or why it was dropped | cause | what limits it | no | no |
+| **Cause** | Once established | The cause and the proof of it; since when, if known | yes | if there is one | no | no |
+| **Approach** | Before building | The design chosen, the others weighed, why this one | if not obvious | yes | yes | yes |
+| **Attempt** | Each change tried | What was changed, the result, kept or undone | yes | yes | yes | yes |
+| **Progress** | A part works | Which part, how that was shown, what remains | no | yes | yes | yes |
+| **Confirmed** | The work meets "Done when" | The commands, before and after, and that nothing else broke | yes | same conditions, before and after | each "Done when" line answered | what still behaves as before |
+| **Found elsewhere** | When seen | A fault or piece of work outside the task | yes | yes | yes | yes |
+| **Stuck** | When it happens | What was refused or cannot be decided, and what is needed from the maintainer | yes | yes | yes | yes |
+| **Records** | Near the end | The tests, notes and release line added or changed | yes | yes | yes | yes |
+
+Vesper does not yet know which kind of work an issue is, so the worker is given all of them and writes those that fit.
+
 **The handoff**, when a run ends with the work unfinished (and, until Vesper verifies work itself, whenever a worker has been at an issue):
 
 ```
@@ -176,6 +195,22 @@ The lines from "Nothing else broken" to "Cost" are Vesper's measures of its own 
 A claim with no later comment for a day has lapsed, and the issue may be taken again. A handoff lets go of the claim: the claimed label comes off with it, and the issue may be taken by the next run whether or not it did.
 
 **A draft pull request** is opened by Vesper as soon as a worker has committed anything. It is titled `Vesper: <the issue's title>`, begins `**Vesper: draft** for #<n>, run <id>.`, then holds the worker's own description of the change (what was reported, the cause, the change, how it was confirmed, what was not tested), and ends by saying that it does not close the issue and that nothing in it has been verified. A later run's description replaces an earlier one's.
+
+What the worker's description holds, by the kind of work:
+
+| Section | Fix | Improvement | New feature | Change |
+|---|---|---|---|---|
+| **What was asked** | The fault as reported, and the issue | What was to be better, and by how much | What was to exist | What was to behave differently, and why |
+| **What was found** | The cause, and how it was established | The baseline, and what limited it | The design, and the alternatives weighed | What depended on the old behaviour |
+| **What changed** | The change, and why that way | The same | The parts added, and how they fit | The same, with what was removed |
+| **How it was confirmed** | The reproduction before and after | The measurement before and after, same conditions | Tests added, each "Done when" line answered | Tests, and what was shown to be unchanged |
+| **How to try it** | The command that showed the fault | The command that measures it | The steps, and the setting if it is off by default | The steps |
+| **Effect on users** | None, or what they will notice | What they will notice | A new setting or default; anything to migrate | What breaks or must be changed by them |
+| **Not tested, and risks** | yes | yes | yes | yes |
+| **Records updated** | yes | yes | yes | yes |
+| **For the maintainer** | What to decide; faults found elsewhere | The same | The same, and anything of look or feel | The same |
+
+A project's own rules for a pull request come first; these sections are what Vesper asks for besides.
 
 Vesper counts a comment as its own only if it has one of these first lines **and** was written by the account Vesper acts under. The same words typed by anybody else are an ordinary comment.
 

@@ -20,6 +20,57 @@ _LINES = ("State", "Tried", "Found", "Ruled out", "Next step")
 _NOT_SAID = "(the worker did not say)"
 
 
+# The reports a worker writes as it works, and what a pull request's description holds
+# (docs/project-contract.md, part 4, has the same as tables; a test holds the two together).
+# Each: its name, when it is written, what it holds.
+REPORTS = (
+    ("Understanding", "at the start",
+     "how you read the task, what \"done\" will be checked by, and your first step"),
+    ("Starting point", "before any change",
+     "for a fault, that you reproduced it: the command and what it showed. For an improvement, the measurement "
+     "as it stands. For new work or a change, what exists today, where the work attaches and what depends on it"),
+    ("Test or check", "each one that taught you something",
+     "what you ran, what it showed, and what that means"),
+    ("Suspicion", "when you take one up or drop one",
+     "the suspected cause (or what limits the thing to be improved), the evidence, how you will test it; "
+     "or why you dropped it"),
+    ("Cause", "once it is established",
+     "the cause and the proof of it; since when, if you can tell"),
+    ("Approach", "before building anything that could be built more than one way",
+     "the design you chose, the others you weighed, and why this one"),
+    ("Attempt", "each change you try",
+     "what you changed, what came of it, and whether you kept it or undid it"),
+    ("Progress", "when a part of larger work is working",
+     "which part, how you showed it works, and what remains"),
+    ("Confirmed", "when the work meets the issue's \"Done when\"",
+     "the commands and what they showed, before and after, under the same conditions; each line of "
+     "\"Done when\" answered; and what shows that nothing else broke"),
+    ("Found elsewhere", "when you see it",
+     "a fault or a piece of work outside this task"),
+    ("Stuck", "when it happens",
+     "what was refused or cannot be decided by you, and what is needed from the maintainer"),
+    ("Records", "near the end",
+     "the tests, notes and release line you added or changed"),
+)
+
+DESCRIPTION_SECTIONS = (
+    ("What was asked",
+     "the fault as reported; or what was to be better and by how much; or what was to exist; or what was to "
+     "behave differently and why. And the issue's number"),
+    ("What was found",
+     "for a fault, the cause and how it was established. For an improvement, the baseline and what limited it. "
+     "For new work, the design and the alternatives weighed. For a change, what depended on the old behaviour"),
+    ("What changed", "the change and why that way; the parts added and how they fit; anything removed"),
+    ("How it was confirmed",
+     "the reproduction or the measurement before and after, under the same conditions; the tests added; each "
+     "line of \"Done when\" answered; what was shown to be unchanged"),
+    ("How to try it", "the command or the steps, and the setting if the work is off by default"),
+    ("Effect on users", "what they will notice; a new setting or default; anything they must change or move"),
+    ("Not tested, and risks", "what you could not or did not test, and what could go wrong"),
+    ("Records updated", "the tests, notes and release line"),
+    ("For the maintainer", "what is left to decide; anything of look or feel; faults found elsewhere"),
+)
+
 NOTE_FIRST_LINE = "**Vesper: note**"
 DESCRIPTION = "pull-request.md"
 
@@ -66,24 +117,21 @@ def text(issue: Issue, contract: Contract, run: str, branch: str, must_finish_by
         said += [
             "",
             "Report as you work. The maintainer reads the issue to follow what is happening, and if you are "
-            "stopped part-way your reports are all that is left of what you learned. Whenever one of these "
-            f"happens, write a short report as a new file in `{notes}`, named with a rising number and a few "
-            "words (`01-reproduced.md`, `02-suspect-the-counter.md`), and Vesper posts it on the issue:",
-            "- you ran a test or a check: what you ran, what it showed, what you make of it;",
-            "- you have a suspicion about the cause, or have dropped one, and why;",
-            "- you have established the cause, and how you know;",
-            "- you tried a change: what, and whether it worked;",
-            "- you have the fix, and how you confirmed it: the commands, and what they showed before and after;",
-            "- you found something wrong that is outside this task.",
-            "Write each for a reader who has only the issue: say what and why in whole sentences, give the "
-            "numbers and the exact lines that matter, and leave out what is routine. Write a report when there "
-            "is something to say, not on a timer. A report, once written, is not changed: write another.",
+            "stopped part-way your reports are all that is left of what you learned. Each report is a new file "
+            f"in `{notes}`, named with a rising number and a few words (`01-understanding.md`, "
+            "`02-reproduced.md`), and Vesper posts it on the issue within seconds. Begin each with its kind "
+            "and a few words (`# Cause: the count starts at one`). The kinds, when each is written, and what "
+            "it holds:",
+            *[f"- {name} ({moment}): {holds}." for name, moment, holds in REPORTS],
+            "Write the kinds that fit the work in hand: a fault has a cause to find, new work has an approach "
+            "to choose. Write each for a reader who has only the issue: whole sentences, the numbers and the "
+            "exact lines that matter, nothing routine. Write a report when there is something to say, not on "
+            "a timer. A report, once written, is not changed: write another.",
             "",
             f"Before you finish, if you committed anything, write `{notes / DESCRIPTION}`: the description of "
-            "the pull request, as this project's rules ask of one, and saying at least: what the issue reported; "
-            "the cause, and how it was established; what was changed and why that way; how it was confirmed, "
-            "with the commands and what they showed; what was not tested; and anything left for the maintainer "
-            "to decide. For work that is not a fix, say what was asked, what was done, and how it can be seen. "
+            "the pull request. Follow this project's own rules for one, and give it these sections, leaving "
+            "out only one that truly does not apply and saying \"none\" where there is nothing:",
+            *[f"- {name}: {holds}." for name, holds in DESCRIPTION_SECTIONS],
             f"Say that it is for issue #{issue.number}; do not write that it fixes or closes the issue, which "
             "is not settled until the work has been verified. "
             "No path of this computer, no address and nothing secret goes in a report or in the description.",
