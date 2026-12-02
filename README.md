@@ -58,6 +58,10 @@ Vesper does not contain an agent and is not tied to one. A worker is an agent ha
 
 Its settings come in three layers: the ones it ships with (`config/defaults.yml`), a maintainer's own on their computer, which are never shared, and a project's `vesper.yml`. It is meant to be installed in a few minutes: one install step and a handful of commands (`vesper init`, `doctor`, `on`, `off`, `status`, `run --dry`). See [docs/design.md](docs/design.md), sections 5 and 6.
 
+## Reports by mail
+
+Vesper can mail its report, and word of anything critical, to whichever addresses the maintainer names, from an account of the maintainer's own. See [docs/mail.md](docs/mail.md).
+
 ## What stays on the maintainer's computer
 
 An address for reports, anything needed to send mail, and any other personal setting live on the maintainer's computer, in files this repository ignores. See "Keeping private things out".
