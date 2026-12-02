@@ -21,17 +21,19 @@ tiers:
   hardest:  { harness: claude-code, model: opus }      # what the others handed back
 
 roles:
-  worker:
-    tier: standard            # where a piece of work starts when nothing says otherwise  [a project may set this]
-    goes-up-a-tier: true      # work a tier could not finish is tried one tier higher next time
+  lead:
+    tier: heavy               # reads the issue, divides the work, hands parts to the helpers below, decides
+    goes-up-a-tier: true      # an issue the lead could not finish is led from one tier higher next time
   reviewer:
     tier: heavy               # the review is not made cheaper with the work
-    # A different harness or model from the worker's is better; set one in your own settings.
+    # A different harness or model from the lead's is better; set one in your own settings.
 
-# Helper agents inside a task, for harnesses that have them: small models for the reading.
+# The helpers the lead may hand parts of an issue to, for harnesses that have helper agents.
+# Which helper a part goes to is the lead's judgement, not a rule here.
 helpers:
-  lookup:  { model: haiku }   # find something in the code; read a long file and report
-  explore: { model: sonnet }  # work out how a part of the code fits together
+  light:    { tier: light,    for: "finding things in the code, reading long files and logs, mechanical changes" }
+  standard: { tier: standard, for: "a contained piece of work with a clear test" }
+  heavy:    { tier: heavy,    for: "a subtle part that needs its own full attention" }
 
 # --- How much, and when ---------------------------------------------------------------------
 windows: []                   # none: Vesper never runs until the maintainer sets one
