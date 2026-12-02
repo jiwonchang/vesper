@@ -18,7 +18,7 @@ dependencies = []
 vesper = "vesper.cli:main"
 
 [tool.setuptools]
-packages = ["vesper", "vesper.config"]
+packages = ["vesper", "vesper.config", "vesper.harness"]
 
 [tool.setuptools.package-data]
 "vesper.config" = ["*.toml"]

@@ -43,13 +43,17 @@ class Repository:
 
 
 class GitHub:
-    def __init__(self, folder: Path, run=subprocess.run):
+    def __init__(self, folder: Path, run=subprocess.run, never_label: tuple[str, ...] = ()):
+        """`never_label`: labels this host will not put on or take off anything. Vesper never
+        applies or removes the label that marks an issue ready (docs/design.md, section 7), and
+        that is held here, where the label would be written, and not left to each caller."""
         self.folder = folder
         self._run = run
+        self.never_label = never_label
 
-    def _gh(self, *arguments: str):
+    def _gh_text(self, *arguments: str, said_in: str | None = None) -> str:
         try:
-            done = self._run(["gh", *arguments], cwd=self.folder, capture_output=True,
+            done = self._run(["gh", *arguments], cwd=self.folder, capture_output=True, input=said_in,
                              text=True, encoding="utf-8", errors="replace")
         except FileNotFoundError:
             raise VesperError(
@@ -58,10 +62,45 @@ class GitHub:
         if done.returncode != 0:
             said = (done.stderr or done.stdout or "").strip()
             raise VesperError(f"`gh {' '.join(arguments[:2])}` failed in {self.folder}: {said}")
+        return done.stdout or ""
+
+    def _gh(self, *arguments: str):
         try:
-            return json.loads(done.stdout)
+            return json.loads(self._gh_text(*arguments))
         except json.JSONDecodeError:
             raise VesperError(f"`gh {' '.join(arguments[:2])}` did not answer in the form expected.") from None
+
+    # --- what changes something on the host ------------------------------------------------
+
+    def _label(self, how: str, number: int, label: str) -> None:
+        if label in self.never_label:
+            raise VesperError(f"Vesper does not put the label `{label}` on an issue or take it off: "
+                              "that is the maintainer's to do.")
+        self._gh_text("issue", "edit", str(number), how, label)
+
+    def add_label(self, number: int, label: str) -> None:
+        self._label("--add-label", number, label)
+
+    def remove_label(self, number: int, label: str) -> None:
+        self._label("--remove-label", number, label)
+
+    def comment(self, number: int, body: str) -> None:
+        self._gh_text("issue", "comment", str(number), "--body-file", "-", said_in=body)
+
+    def pull_request(self, branch: str) -> int | None:
+        """The open pull request for the branch, if there is one."""
+        found = self._gh("pr", "list", "--head", branch, "--state", "open", "--json", "number")
+        return found[0]["number"] if found else None
+
+    def open_draft(self, branch: str, main_branch: str, title: str, body: str) -> int:
+        answer = self._gh_text("pr", "create", "--draft", "--head", branch, "--base", main_branch,
+                               "--title", title, "--body-file", "-", said_in=body)
+        last = answer.strip().rsplit("/", 1)[-1]
+        if not last.isdigit():
+            raise VesperError("`gh pr create` did not say which pull request it opened.")
+        return int(last)
+
+    # --- what only reads -------------------------------------------------------------------
 
     def repository(self) -> Repository:
         found = self._gh("repo", "view", "--json", "nameWithOwner,defaultBranchRef")

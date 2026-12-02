@@ -1,12 +1,20 @@
-"""A run (docs/design.md, section 2). So far only the dry one: it reads the settings and the
-project's contract, looks at the issues, and says what a run would do and why. It changes
-nothing: it writes no label, comment, branch or file, and starts no worker.
+"""A run (docs/design.md, section 2).
+
+`dry` reads the settings and the project's contract, looks at the issues, and says what a run
+would do and why. It changes nothing: no label, comment, branch or file, and no worker.
+
+`once` is one run now, started by a person: it picks as the dry run does, then for each issue
+taken claims it, has a worker at it and hands it on.
 """
 
+import json
+from dataclasses import asdict
 from datetime import datetime
 from pathlib import Path
 
-from vesper import STAGE, __version__, contract as contracts, issues, pick, settings as all_settings, when, window
+from vesper import (STAGE, VesperError, __version__, contract as contracts, issues, pick, places,
+                    settings as all_settings, when, window, work)
+from vesper.git import Git
 from vesper.host import MOST_ISSUES, GitHub
 
 
@@ -106,8 +114,86 @@ def dry(project: Path, now: datetime, env: dict | None = None, host=None, say=pr
     say("4. Report")
     say(f"  Kept: {settings.report_keep}. Sent: {settings.report_send}.")
     say("")
-    say("Not built yet, and so only described above: claiming, the worker and its harness, "
-        "verification, the review, finishing and the report.")
+    say("`vesper run --once` does the claim, the work and the handoff. Not built yet, and so only "
+        "described above: Vesper's own verification, the review, finishing and the report.")
+
+
+def once(project: Path, clock=None, env: dict | None = None, host=None, say=print,
+         own_file: Path | None = None, only: int | None = None, git=None, adapter=None,
+         state: Path | None = None) -> list:
+    """One run now. `clock` gives the time, with its zone; `only` keeps the run to one issue."""
+    clock = clock or (lambda: datetime.now().astimezone())
+    now = clock()
+    contract = contracts.load(project, env)
+    settings = all_settings.load(contract.gives, env, own_file)
+    # Vesper never applies or removes the label that marks an issue ready: the host refuses it.
+    host = host or GitHub(project, never_label=(contract.labels["ready"],))
+    git = git or Git(project)
+    repository = host.repository()
+    found = host.open_issues(contract.labels["ready"])
+    run = when.run_id(now)
+    state = state or places.state_folder(env)
+    record = places.run_folder(state, run)
+    record.mkdir(parents=True, exist_ok=True)
+    shown = say
+
+    def say(line: str = "") -> None:
+        # Every run leaves a plain account of what was decided and why, on this computer.
+        shown(line)
+        with (record / "run.log").open("a", encoding="utf-8") as log:
+            log.write(line + "\n")
+
+    say(f"Vesper {__version__} ({STAGE}): one run on {repository.name}, started by hand.")
+    say(f"Run {run}. Its record: {record}")
+    say("The switch, the window and whether the maintainer is at work are not built yet and are not asked: "
+        "a run started by hand runs now.")
+
+    decisions = pick.decide(found, contract, settings.limits, now)
+    takes = [decision for decision in decisions if decision.what == pick.TAKE]
+    if only is not None:
+        asked = [decision for decision in decisions if decision.issue.number == only]
+        if not asked:
+            raise VesperError(f"#{only} is not an open issue that carries `{contract.labels['ready']}`.")
+        if asked[0].what != pick.TAKE:
+            say(f"#{only} is not taken, because {asked[0].why}.")
+        takes = [decision for decision in asked if decision.what == pick.TAKE]
+        decisions = asked
+
+    say("")
+    say(f"{len(found)} open issue{'' if len(found) == 1 else 's'} carry `{contract.labels['ready']}`.")
+    for decision in decisions:
+        if decision.what == pick.NOT_TAKEN:
+            lacking = issues.said_missing(list(decision.lacking))
+            if decision.say_so:
+                host.comment(decision.issue.number, issues.not_taken_text(clock(), run, list(decision.lacking)))
+                say(f"  #{decision.issue.number}: not taken, and told so. Missing: {lacking}")
+            else:
+                say(f"  #{decision.issue.number}: not taken, because {decision.why}. Missing: {lacking}")
+        elif decision.what == pick.HAND_BACK:
+            say(f"  #{decision.issue.number}: to be handed back, because {decision.why}. "
+                "Handing back is not built yet; it is left as it is.")
+        elif decision.what == pick.LEAVE and only is None:
+            say(f"  #{decision.issue.number}: left, because {decision.why}.")
+
+    results = []
+    for decision in takes:
+        say("")
+        say(f"#{decision.issue.number} {decision.issue.title}")
+        say(f"  taken because {decision.why}.")
+        results.append(work.one(decision.issue, project, repository, contract, settings, run, record,
+                                host, git, clock, say, adapter=adapter, state=state))
+
+    say("")
+    if not results:
+        say("Nothing was taken.")
+    for result in results:
+        where = f"pull request #{result.pull_request}" if result.pull_request else "no pull request"
+        say(f"#{result.issue}: {result.ended}; the worker {result.worker} and says its work is {result.state}; {where}.")
+    (record / "results.json").write_text(json.dumps([asdict(result) for result in results], indent=1),
+                                         encoding="utf-8")
+    say("Not built yet: Vesper's own verification, the review, finishing and the report. "
+        "Nothing a worker did has been verified.")
+    return results
 
 
 def _say_window(project: Path, settings, now: datetime, say) -> None:

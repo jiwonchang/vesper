@@ -2,7 +2,7 @@
 
 Vesper is general; a project is particular. This page is everything the two have to agree on, and it is deliberately small. Whatever is not here is the project's own business.
 
-**Status: partly built.** `vesper run --dry` reads `vesper.toml`, checks issues for their parts (part 5) and reads Vesper's comments (part 4); nothing yet writes a comment, sets the signals of part 2 or reads the answers of part 3. The contract will change as the runner is built and first used; the number at the top of the file says which form a project wrote for.
+**Status: partly built.** Vesper reads `vesper.toml`, checks issues for their parts (part 5), writes the claim, the "not taken" and the handoff (part 4), and sets the two signals of part 2 for a worker. It does not yet run a project's verification itself, so nothing reads the answers of part 3, and no result is written. The contract will change as the runner is built and first used; the number at the top of the file says which form a project wrote for.
 
 There are six parts: the settings file, the two directions of signals, the comments Vesper writes, what an issue must say, and the working guide a project keeps.
 
@@ -92,12 +92,13 @@ A worker always may read the whole repository, and writes only in its own worktr
 - Plain keys (`contract`, `rules`, `guide`, `reads`, `never`, `changelog`) come before the first `[table]`: after a table's heading, a key belongs to that table.
 - Text goes in double quotes. A Windows path goes in single quotes, so that its backslashes are taken as they are: `'C:\Tools\thing'`.
 - A length of time is a number and a unit: `"90s"`, `"5m"`, `"2h"`, `"1d"`.
+- A verification's `run` is also a command a worker may run, with any options after it. What else a worker may run is whatever the project's own settings for the harness allow (Vesper's `docs/design.md`, section 5).
 - A key Vesper does not know, a value of the wrong kind, a `needs` that names no verification, one label given for two things, or an environment variable that is not set: each has the file refused, with everything wrong in it said at once. Nothing is passed over, because a mistyped key here does harm quietly.
 - Of Vesper's settings a project may set `limits.issues-per-run`, `limits.runs-before-handing-back`, `limits.new-issues-per-run` and `finish.trial`. Anything else is the maintainer's to set, and what is personal (windows, paths on a computer) is refused here.
 
 ## 2. What Vesper tells the project's commands
 
-When Vesper runs any of the project's commands it sets two environment variables. A project's scripts may use them or ignore them.
+When Vesper runs any of the project's commands, and when it starts a worker (so that every command the worker runs has them too), it sets two environment variables. A project's scripts may use them or ignore them.
 
 | Variable | Meaning |
 |---|---|
@@ -130,7 +131,7 @@ Three comments have a fixed first line, so that the next run, a person, or anoth
 **Vesper: claimed** at <time>, run <id>. Branch `<branch>`.
 ```
 
-**The handoff**, when a run ends with the work unfinished:
+**The handoff**, when a run ends with the work unfinished (and, until Vesper verifies work itself, whenever a worker has been at an issue):
 
 ```
 **Vesper: handed on** at <time>, run <id>. Branch `<branch>`, pull request #<n> (draft).
@@ -140,7 +141,11 @@ Found: ...
 Ruled out: ...
 Verification owed: <the exact command, or "none">
 Next step: ...
+
+- <anything the runner has to add: how the worker ended, what was left uncommitted, what its permissions refused, what the run cost>
 ```
+
+"Tried" to "Next step" are the worker's own words, and nothing in them has been checked. A part of them that seems to hold something private is replaced by a line saying so.
 
 **The result**, when the work ends:
 
@@ -161,6 +166,8 @@ For the maintainer: <how to try it; what to decide> (prepared and handed back on
 The lines from "Nothing else broken" to "Cost" are Vesper's measures of its own work (its `docs/process.md`, section 5). They come from the project's commands and from the reviewer, not from the worker's own account. A project that has no static analysis gives no `verify.clean` in `vesper.toml`, and that line then reads "not measured here".
 
 A claim with no later comment for a day has lapsed, and the issue may be taken again. A handoff lets go of the claim: the claimed label comes off with it, and the issue may be taken by the next run whether or not it did.
+
+**A draft pull request** is opened by Vesper as soon as a worker has committed anything. It begins `**Vesper: draft** for #<n>, run <id>.`, is titled `Vesper: <the issue's title>`, and does not close the issue.
 
 Vesper counts a comment as its own only if it has one of these first lines **and** was written by the account Vesper acts under. The same words typed by anybody else are an ordinary comment.
 

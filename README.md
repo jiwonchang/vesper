@@ -4,7 +4,7 @@ An agent that works through a repository's backlog while its maintainer is away.
 
 Vesper starts on a schedule, on the maintainer's own computer, and takes up the issues that have been marked for it: features to build, improvements and changes to make, requests to answer, faults to fix, things to measure or read up. It does each in a branch of its own, verifies it, has it reviewed, and reports. When the maintainer comes back there is a report of what was done, what is waiting for a look or a decision, and what was handed on unfinished.
 
-**Status: pre-alpha. Designed, and the first step built.** `vesper run --dry` reads the settings and a project's contract, looks at the project's issues, and says what a run would do; it changes nothing. Nothing yet claims an issue or does any work. The design in full is [docs/design.md](docs/design.md).
+**Status: pre-alpha. Designed, and the first two steps built.** `vesper run --dry` says what a run on a project would do and changes nothing. `vesper run --once` does one run now: it claims each issue it takes, starts one worker on it inside the project, pushes what the worker committed, opens a draft pull request and writes a handoff on the issue. Nothing yet verifies or reviews the work, merges anything, or runs by a schedule. The design in full is [docs/design.md](docs/design.md).
 
 ## What it is for
 
@@ -64,10 +64,13 @@ Vesper needs Python 3.11 or later and nothing else of Python's; it reaches GitHu
 
 ```
 python -m vesper run --dry --project <a project that has a vesper.toml>
+python -m vesper run --once --project <the project> --issue <a number>
 python -m unittest
 ```
 
-The first says what a run on that project would do and changes nothing. The second runs Vesper's own tests. `pip install .` puts a `vesper` command on the path instead.
+The first says what a run on that project would do and changes nothing. The second does it for one issue: **it writes on the issue, pushes a branch and opens a draft pull request, and it starts an agent that edits files and runs commands on this computer**, within the limits in [docs/design.md](docs/design.md), section 5. Use the first before the second. The third runs Vesper's own tests, which need git and nothing else. `pip install .` puts a `vesper` command on the path instead.
+
+So far the one harness Vesper can start is Claude Code, which must be installed and signed in.
 
 ## Reports by mail
 
