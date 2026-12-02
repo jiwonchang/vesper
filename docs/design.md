@@ -159,7 +159,7 @@ Gathered so that none is discovered by accident. Each becomes an issue in this r
 
 - **An issue it cannot do as written** is handed back with the question that needs answering, not guessed at.
 - **Answers on the issue.** The maintainer replies in a comment and the next run reads it. *To settle:* whether a few fixed words in a comment act as commands (try again, stop, take this one first).
-- **The report**: one page after each run. Where it goes (mail, a file, an issue) is the maintainer's choice.
+- **The report**: one page after each run. Where it goes (mail, a file, an issue) is the maintainer's choice. Sending by mail is built ([mail.md](mail.md)): from an account of the maintainer's own, to any addresses they name; Vesper has no mail service or address of its own.
 - **Telling at once** when something is critical or has gone wrong, without waiting for the report.
 
 **Scale**

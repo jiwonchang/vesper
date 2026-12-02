@@ -16,12 +16,8 @@ settings: 1
 # --- Yours alone: these have no place in defaults.yml or in any project ----------------------
 report:
   send: mail
-  to: you@example.com
-  mail:
-    server: smtp.example.com
-    port: 587
-    user: you@example.com
-    password-from: credential-store     # never the password itself; the name it is kept under
+  # Who it goes to, the account it is sent from and where the password is kept are in a file of
+  # their own beside this one, mail.local.json: see docs/mail.md. The password is never in a file.
 
 windows:
   - name: night
