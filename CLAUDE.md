@@ -18,6 +18,7 @@ Keep this file short. Detail belongs in the documents it points to.
 
 - One item of work, one branch, one pull request. Retarget a stacked pull request to `main` before its base branch is deleted.
 - Verify a change by running it before calling it done. Say what was tested and what was not; a result reasoned out and not measured is said to be so.
+- Vesper's work is measured (`docs/process.md`, section 5). Anything that does, reviews or reports work must record those measures; a number is never quoted without what it was measured on.
 - When a problem is solved in a way that was not obvious, record the approaches weighed and the one taken, in the same change.
 - Every pull request adds a line under "Unreleased" in `CHANGELOG.md`. A release is made only when the maintainer says to. Versions, stages and releases follow `docs/process.md`.
 - A change to the contract changes what every project must write: say so in the pull request, and raise the contract's number when an existing `vesper.yml` would stop working.

@@ -38,6 +38,12 @@ verify:
     run: scripts/test-on-device.sh
     longest: 10m
     exclusive: true              # the project's own command does the taking of turns (part 2)
+  everything:                    # the whole of the project's checks, to show nothing else broke
+    run: npm run test:all
+    longest: 20m
+  clean:                         # static analysis and the linter; Vesper compares before and after
+    run: npm run lint -- --format json
+    longest: 5m
 
 # How each kind of work may end. Nothing is "done" without the maintainer unless it is listed.
 finish:
@@ -117,10 +123,17 @@ Next step: ...
 **Vesper: done** | **prepared** | **handed back** at <time>, run <id>.
 
 What was done: ...
-How it was verified: <command and what it showed>
+How it was verified: <command and what it showed; who wrote the test that proves it>
 Not verified: ...
+Nothing else broken: <the project's whole verification, before and after>
+Size: <lines and files changed>
+Clean: <what static analysis reports on the changed lines; unused code left: none | ...>
+Review: <what the reviewer raised, and what became of each point>
+Cost: <time from claim to result; spent; tier started at and finished at>
 For the maintainer: <how to try it; what to decide> (prepared and handed back only)
 ```
+
+The lines from "Nothing else broken" to "Cost" are Vesper's measures of its own work (its `docs/process.md`, section 5). They come from the project's commands and from the reviewer, not from the worker's own account. A project that has no static analysis says so in `vesper.yml`, and that line then reads "not measured here".
 
 A claim with no later comment for a day has lapsed, and the issue may be taken again.
 
