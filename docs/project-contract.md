@@ -4,7 +4,7 @@ Vesper is general; a project is particular. This page is everything the two have
 
 **Status: a design. Nothing reads `vesper.yml` yet.** It will change as the runner is built and first used; the version number at the top of the file says which form a project wrote for.
 
-There are four parts.
+There are six parts: the settings file, the two directions of signals, the comments Vesper writes, what an issue must say, and the working guide a project keeps.
 
 ## 1. The settings file: `vesper.yml`
 
@@ -18,6 +18,19 @@ contract: 1
 rules:
   - CLAUDE.md
   - docs/process.md
+
+# The project's working guide (part 6): how to build, run, test and diagnose here. Read before
+# any work is started.
+guide:
+  - docs/testing.md
+  - docs/environment.md
+
+# What a worker may read outside the repository, and what it may never touch. Paths on the
+# maintainer's computer may be given through environment variables, so that none is written here.
+reads:
+  - ${VENDOR_SOURCE}              # read only; nothing from it is copied into the repository
+never:
+  - ${PRODUCTION_DATA}
 
 # What the project calls each thing. The left side is fixed; the right side is the project's
 # own label, so a project that already has labels keeps them.
@@ -68,7 +81,7 @@ limits:
 changelog: CHANGELOG.md
 ```
 
-A project need not write all of it. Without a `finish.done` section nothing is ever merged by Vesper; without `verify.live` there is nothing exclusive to take turns at.
+A worker always may read the whole repository, and writes only in its own worktree; `reads` adds to the first and nothing adds to the second. A project need not write all of it. Without a `finish.done` section nothing is ever merged by Vesper; without `verify.live` there is nothing exclusive to take turns at.
 
 ## 2. What Vesper tells the project's commands
 
@@ -136,6 +149,60 @@ For the maintainer: <how to try it; what to decide> (prepared and handed back on
 The lines from "Nothing else broken" to "Cost" are Vesper's measures of its own work (its `docs/process.md`, section 5). They come from the project's commands and from the reviewer, not from the worker's own account. A project that has no static analysis says so in `vesper.yml`, and that line then reads "not measured here".
 
 A claim with no later comment for a day has lapsed, and the issue may be taken again.
+
+## 5. What an issue must say
+
+An issue is the whole of what a worker is given. It starts with no memory of the project and nobody to ask, so an issue that would do for a colleague down the corridor will not do here. **Vesper takes an issue only if it has these parts**; the project's issue forms should have the same headings.
+
+| Part | What it holds | May it be "not known"? |
+|---|---|---|
+| **What is wrong, or wanted** | What happens and what should; the exact error text; since when. For new work: what is to exist | No |
+| **How to see it** | The command or the steps that show it, and what to look for in the result. "Seen once", with where, if it could not be repeated | No |
+| **What is known** | The cause, and how it is known: measured, read from the code, or guessed. What was tried and why it failed | Yes; then the work begins with diagnosis |
+| **Where to begin** | The first thing to run or read; the tools that fit this problem and the report or log lines that bear on it. Only what is particular to this issue: the general how-to is the guide (part 6) | Yes |
+| **Suggested approach** | The change proposed, if there is one. A suggestion, not an order: the worker says so if it finds better | Yes |
+| **Done when** | Statements that can be checked: the command, and what its result must show. Where a person must judge, what they are to look at | No |
+| **Limits** | What must not be changed, and which decisions are not the worker's to take | No ("none beyond the project's rules" is an answer) |
+| **Context** | Links to the documents, sections, pull requests and runs behind it | No |
+
+How it is used:
+
+- **Before claiming**, Vesper checks the parts are there. This is a check of form, done by the coordinator, not a judgement by a model.
+- **An issue that fails it is not taken and not guessed at.** Vesper writes once what is missing, in the fixed form below, and leaves the issue as it is. It looks again only after the issue has been edited.
+
+  ```
+  **Vesper: not taken** at <time>, run <id>. Missing: <the parts>.
+  ```
+
+- **An issue with no known cause is a fair issue.** Its result may then be a finding (the cause, shown) and a proposal, with the fix left for a second run or for the maintainer.
+- **A worker that finds the issue wrong** (it cannot be made to happen; "done when" cannot be met as written; the limits forbid the only fix) hands it back saying so. It does not quietly do something else.
+- **"Done when" is what the result is held to.** The result's "How it was verified" answers it line by line.
+
+## 6. The working guide
+
+What is true of every issue belongs in the project, written once, and not in each issue. A project names its guide in `vesper.yml` (`guide:`), and it must answer:
+
+| Question | For example |
+|---|---|
+| How is the project built and run? | The commands; what must be in place first; how long they take |
+| How is a change verified? | The kinds of test there are and which question each answers |
+| Where does a run leave its results, and how are they read? | The output folder; the report's lines; which log holds what; how to tell a new error from a known one |
+| What is there for diagnosis? | Tools for looking inside; how to add a check or a logged value; where past problems and their answers are written |
+| What must be asked for or left alone? | Shared things, protected paths, steps only the maintainer may take |
+| Where is what the project knows? | The index of its notes |
+
+**What goes in the issue, and what in the guide.** The test is whether it is true of this issue only.
+
+| In the issue | In the guide, and linked from the issue |
+|---|---|
+| The exact command for this issue, with its options, ready to run | What the command is, what each option does, what it needs in place, how long it takes |
+| Which line of the result shows this problem, and what a good and a bad value look like here | Where results are left, what every line means, which log holds what |
+| The files and tools that bear on this problem | How each tool is used |
+| The link to the guide's section for each of these, by its heading | The sections themselves |
+
+So an issue can be acted on from its own text by someone who knows the project, and by anyone else after reading the sections it links. A how-to is never copied into an issue: a copy in a hundred issues goes stale in a hundred places. If an issue needs a how-to the guide lacks, the guide is extended first and the issue links to it. A link names a section, not only a document; `vesper doctor` reports a link that leads nowhere.
+
+A project that already has these documents names them; it need not write new ones. `vesper doctor` reports a project with no guide, and an issue form that lacks the headings of part 5.
 
 ## What is deliberately not in the contract
 
