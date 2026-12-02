@@ -150,6 +150,14 @@ The lines from "Nothing else broken" to "Cost" are Vesper's measures of its own 
 
 A claim with no later comment for a day has lapsed, and the issue may be taken again.
 
+**An issue Vesper opens** for something found outside its task has the parts of part 5 and begins:
+
+```
+**Vesper: found** at <time>, run <id>, while working on #<n>.
+```
+
+It carries the project's label for its kind and never the ready label.
+
 ## 5. What an issue must say
 
 An issue is the whole of what a worker is given. It starts with no memory of the project and nobody to ask, so an issue that would do for a colleague down the corridor will not do here. **Vesper takes an issue only if it has these parts**; the project's issue forms should have the same headings.
@@ -201,6 +209,8 @@ What is true of every issue belongs in the project, written once, and not in eac
 | The link to the guide's section for each of these, by its heading | The sections themselves |
 
 So an issue can be acted on from its own text by someone who knows the project, and by anyone else after reading the sections it links. A how-to is never copied into an issue: a copy in a hundred issues goes stale in a hundred places. If an issue needs a how-to the guide lacks, the guide is extended first and the issue links to it. A link names a section, not only a document; `vesper doctor` reports a link that leads nowhere.
+
+**How the work is done is the project's to say.** Vesper has no method of its own: a worker follows the rules and the guide as a session native to the project would, including any that tell it to build or change tests, to run again after each change, and to keep the guide current with what a run taught. A project that wants that behaviour writes it in its rules; one that wants its guide or its tests changed only by the maintainer lists them under `never-touching`.
 
 A project that already has these documents names them; it need not write new ones. `vesper doctor` reports a project with no guide, and an issue form that lacks the headings of part 5.
 

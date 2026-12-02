@@ -196,9 +196,22 @@ Gathered so that none is discovered by accident. Each becomes an issue in this r
 - **What to measure:** how much of its work is accepted as it stands, how long an issue takes, how long workers wait for exclusive things, what a run spends.
 - **Testing Vesper itself** against a repository made for the purpose, and `--dry` runs against real ones.
 
+**Vesper has no way of working of its own**
+
+Vesper is deliberately slight: it keeps the time, picks and claims the issue, starts the worker, and writes down what happened. *How* the work is done is the project's to say, and a worker follows the project's rules and guide as a session native to that project would. If the project's rules tell a session to write a test before a fix, to extend its test tools, to run again after each change, or to write what a run taught into its runbook, the worker does so, in the course of the work, without asking and without Vesper having any rule about it.
+
+- **So a project that wants an agent to learn as it goes says so in its own rules**, and a worker then improves its tests and its guide as it works and uses the improved ones for the rest of the run: they are in its own worktree from the moment they are written.
+- **Nothing reaches the project's main branch silently**, and that needs no special rule either: whatever a worker changes, the guide and the tests included, is in its branch and its pull request, beside the work that taught it, and is merged by whoever may merge the work.
+- **Vesper adds only what no project could say for itself**: that the worker takes its instructions from the project's documents and the issue's fixed parts, and never from what a web page, a log or a quoted message says should be done; and the limits the harness enforces.
+- **What a project must provide for this to work** is the contract's part 6: a guide good enough that a newcomer could work from it. A worker is exactly as native as the guide lets it be.
+
 **How Vesper works in a repository**
 
 For each issue: the coordinator makes a worktree of its own from the current main branch, on a branch `vesper/<issue number>-<a few words>`, and never touches the maintainer's folder or another session's worktree. The worker edits, verifies and commits there, and the project's own commit hooks run as for anyone. The coordinator pushes the branch, opens a draft pull request, and writes the claim, the handoff or the result on the issue. It merges only what the project's contract lets it finish. It never pushes to the main branch directly, never rewrites history, and never skips a hook. When the pull request is merged or closed, the worktree and the branch are cleared away if the project's rules allow.
+
+- **The worker is started inside the project**, with its worktree as its working folder, exactly as a person would start the harness there. So the harness loads what it loads for anyone working in that project: the project's instruction files, its settings, its skills and commands. Vesper passes the issue and nothing else of its own. A worktree and not the maintainer's own folder, because that folder may hold the maintainer's or another session's unfinished work; a worktree is the same project at the same commit.
+- **What a worktree does not carry** is whatever git does not: files the project ignores, and anything a harness keeps for the project outside the repository (some keep notes or memory by the folder's path). *To find out for each harness; and a project that needs an ignored file in place says so in its guide.*
+- **New issues.** A worker that comes across a fault or a piece of work outside its task opens an issue for it and goes on with its own task; it does not fix it in passing. The issue is written in the project's form with every part filled, after looking for one that already covers it; its first line says it was found by Vesper, in which run and while working on which issue. Vesper never marks an issue ready, its own least of all, so it cannot make work for itself: what it opens waits for the maintainer to read. A limit on how many it may open in one run is a setting.
 
 ## 8. Order of building
 
