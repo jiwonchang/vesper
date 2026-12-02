@@ -127,7 +127,7 @@ Vesper is to be something a person installs in a few minutes and understands in 
 
 - **Sensible without tuning:** with no `finish.done` in a project nothing is ever merged; with no windows set nothing ever runs.
 - **Readable:** every run leaves a plain log of what was decided and why, on the maintainer's computer.
-- *To settle:* what Vesper is written in (it must itself be easy to install: one language, few dependencies).
+- **Written in Python** (the maintainer's decision, 2026-12-01): it runs on every operating system Vesper is meant for, installs with one command, and is easy to read and to change. Go was the other candidate, for shipping as a single file with nothing to install; it lost on being harder to alter casually. To keep installing easy: the standard library first, and each dependency added only for a reason written down. *To settle:* the oldest Python supported; and the settings' format, since Python reads TOML without any dependency and YAML only with one (the files are written as YAML today, and nothing reads them yet).
 
 ## 7. Things an unattended agent must get right
 
