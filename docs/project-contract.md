@@ -2,7 +2,7 @@
 
 Vesper is general; a project is particular. This page is everything the two have to agree on, and it is deliberately small. Whatever is not here is the project's own business.
 
-**Status: partly built.** `vesper run --dry` reads `vesper.toml`, checks issues for their parts (part 5) and reads Vesper's comments (part 4); nothing yet writes a comment, sets the signals of part 2 or reads the answers of part 3. The contract will change as the runner is built and first used; the number at the top of the file says which form a project wrote for.
+**Status: partly built.** Vesper reads `vesper.toml`, checks issues for their parts (part 5), writes the claim, the "not taken", a worker's reports and the handoff (part 4), and sets the two signals of part 2 for a worker. It does not yet run a project's verification itself, so nothing reads the answers of part 3, and no result is written. The contract will change as the runner is built and first used; the number at the top of the file says which form a project wrote for.
 
 There are six parts: the settings file, the two directions of signals, the comments Vesper writes, what an issue must say, and the working guide a project keeps.
 
@@ -92,12 +92,13 @@ A worker always may read the whole repository, and writes only in its own worktr
 - Plain keys (`contract`, `rules`, `guide`, `reads`, `never`, `changelog`) come before the first `[table]`: after a table's heading, a key belongs to that table.
 - Text goes in double quotes. A Windows path goes in single quotes, so that its backslashes are taken as they are: `'C:\Tools\thing'`.
 - A length of time is a number and a unit: `"90s"`, `"5m"`, `"2h"`, `"1d"`.
+- A verification's `run` is also a command a worker may run, with any options after it. What else a worker may run is whatever the project's own settings for the harness allow (Vesper's `docs/design.md`, section 5).
 - A key Vesper does not know, a value of the wrong kind, a `needs` that names no verification, one label given for two things, or an environment variable that is not set: each has the file refused, with everything wrong in it said at once. Nothing is passed over, because a mistyped key here does harm quietly.
 - Of Vesper's settings a project may set `limits.issues-per-run`, `limits.runs-before-handing-back`, `limits.new-issues-per-run` and `finish.trial`. Anything else is the maintainer's to set, and what is personal (windows, paths on a computer) is refused here.
 
 ## 2. What Vesper tells the project's commands
 
-When Vesper runs any of the project's commands it sets two environment variables. A project's scripts may use them or ignore them.
+When Vesper runs any of the project's commands, and when it starts a worker (so that every command the worker runs has them too), it sets two environment variables. A project's scripts may use them or ignore them.
 
 | Variable | Meaning |
 |---|---|
@@ -122,7 +123,7 @@ The difference between 1 and the rest matters most: a test that could not run sa
 
 ## 4. What is written on an issue
 
-Three comments have a fixed first line, so that the next run, a person, or another tool can find them.
+Each comment Vesper writes has a fixed first line, so that the next run, a person, or another tool can find it.
 
 **The claim**, when work starts:
 
@@ -130,7 +131,34 @@ Three comments have a fixed first line, so that the next run, a person, or anoth
 **Vesper: claimed** at <time>, run <id>. Branch `<branch>`.
 ```
 
-**The handoff**, when a run ends with the work unfinished:
+**A report**, as often as a worker has something to say while it works:
+
+```
+**Vesper: note** at <time>, run <id>.
+
+<the worker's own words: a test and what it showed, a suspicion, the cause, a change tried, the fix and how it was confirmed, a fault found outside the task>
+```
+
+A report begins with its kind. The kinds, and which work has them (the maintainer's decision, 2026-12-01):
+
+| Report | When | What it holds | Fix | Improvement | New feature | Change |
+|---|---|---|---|---|---|---|
+| **Understanding** | At the start | How the task is read, what "done" will be checked by, the first step | yes | yes | yes | yes |
+| **Starting point** | Before any change | The fault reproduced (command, output); or the measurement as it stands; or what exists today and where the work attaches | reproduced | baseline | what exists | present behaviour, what depends on it |
+| **Test or check** | Each one that taught something | What was run, what it showed, what that means | yes | yes | yes | yes |
+| **Suspicion** | Taken up or dropped | The suspected cause or limit, the evidence, how it will be tested; or why it was dropped | cause | what limits it | no | no |
+| **Cause** | Once established | The cause and the proof of it; since when, if known | yes | if there is one | no | no |
+| **Approach** | Before building | The design chosen, the others weighed, why this one | if not obvious | yes | yes | yes |
+| **Attempt** | Each change tried | What was changed, the result, kept or undone | yes | yes | yes | yes |
+| **Progress** | A part works | Which part, how that was shown, what remains | no | yes | yes | yes |
+| **Confirmed** | The work meets "Done when" | The commands, before and after, and that nothing else broke | yes | same conditions, before and after | each "Done when" line answered | what still behaves as before |
+| **Found elsewhere** | When seen | A fault or piece of work outside the task | yes | yes | yes | yes |
+| **Stuck** | When it happens | What was refused or cannot be decided, and what is needed from the maintainer | yes | yes | yes | yes |
+| **Records** | Near the end | The tests, notes and release line added or changed | yes | yes | yes | yes |
+
+Vesper does not yet know which kind of work an issue is, so the worker is given all of them and writes those that fit.
+
+**The handoff**, when a run ends with the work unfinished (and, until Vesper verifies work itself, whenever a worker has been at an issue):
 
 ```
 **Vesper: handed on** at <time>, run <id>. Branch `<branch>`, pull request #<n> (draft).
@@ -140,7 +168,11 @@ Found: ...
 Ruled out: ...
 Verification owed: <the exact command, or "none">
 Next step: ...
+
+- <anything the runner has to add: how the worker ended, what was left uncommitted, what its permissions refused, what the run cost>
 ```
+
+"Tried" to "Next step" are the worker's own words, and nothing in them has been checked. A part of them that seems to hold something private is replaced by a line saying so.
 
 **The result**, when the work ends:
 
@@ -161,6 +193,24 @@ For the maintainer: <how to try it; what to decide> (prepared and handed back on
 The lines from "Nothing else broken" to "Cost" are Vesper's measures of its own work (its `docs/process.md`, section 5). They come from the project's commands and from the reviewer, not from the worker's own account. A project that has no static analysis gives no `verify.clean` in `vesper.toml`, and that line then reads "not measured here".
 
 A claim with no later comment for a day has lapsed, and the issue may be taken again. A handoff lets go of the claim: the claimed label comes off with it, and the issue may be taken by the next run whether or not it did.
+
+**A draft pull request** is opened by Vesper as soon as a worker has committed anything. It is titled `Vesper: <the issue's title>`, begins `**Vesper: draft** for #<n>, run <id>.`, then holds the worker's own description of the change (what was reported, the cause, the change, how it was confirmed, what was not tested), and ends by saying that it does not close the issue and that nothing in it has been verified. A later run's description replaces an earlier one's.
+
+What the worker's description holds, by the kind of work:
+
+| Section | Fix | Improvement | New feature | Change |
+|---|---|---|---|---|
+| **What was asked** | The fault as reported, and the issue | What was to be better, and by how much | What was to exist | What was to behave differently, and why |
+| **What was found** | The cause, and how it was established | The baseline, and what limited it | The design, and the alternatives weighed | What depended on the old behaviour |
+| **What changed** | The change, and why that way | The same | The parts added, and how they fit | The same, with what was removed |
+| **How it was confirmed** | The reproduction before and after | The measurement before and after, same conditions | Tests added, each "Done when" line answered | Tests, and what was shown to be unchanged |
+| **How to try it** | The command that showed the fault | The command that measures it | The steps, and the setting if it is off by default | The steps |
+| **Effect on users** | None, or what they will notice | What they will notice | A new setting or default; anything to migrate | What breaks or must be changed by them |
+| **Not tested, and risks** | yes | yes | yes | yes |
+| **Records updated** | yes | yes | yes | yes |
+| **For the maintainer** | What to decide; faults found elsewhere | The same | The same, and anything of look or feel | The same |
+
+A project's own rules for a pull request come first; these sections are what Vesper asks for besides.
 
 Vesper counts a comment as its own only if it has one of these first lines **and** was written by the account Vesper acts under. The same words typed by anybody else are an ordinary comment.
 

@@ -1,6 +1,6 @@
 # Vesper's design
 
-What Vesper is to be, in enough detail to build from. The README is the short form; the [project contract](project-contract.md) is the part a project has to know. **Only the first step is built** (section 8): `vesper run --dry` reads the settings and a project's contract, looks at its issues, and says what a run would do. The sections marked *to settle* are open.
+What Vesper is to be, in enough detail to build from. The README is the short form; the [project contract](project-contract.md) is the part a project has to know. **The first two steps are built** (section 8): `vesper run --dry` reads the settings and a project's contract, looks at its issues, and says what a run would do; `vesper run --once` then claims each issue it takes, has one worker at it, and hands it on. Nothing verifies, reviews or finishes the work yet. The sections marked *to settle* are open.
 
 ## 1. The parts
 
@@ -101,7 +101,37 @@ Settled 2026-12-01, in place of an earlier design of tiers and helpers (below).
 - **Vesper as a harness itself**, for a maintainer who has a model and no harness. *Why not:* it is the larger part of what a harness is (the loop, the tools, the limits on them, long conversations, each provider's interface), it would not load a project's instruction files, settings or commands as the project's own harness does, and it would need a key to hold, where Vesper now holds none. A person with only a model is served by an adapter for an existing harness that takes any model. *What would change it:* no existing harness that can be driven unattended for a model people want. Even then it would be a program apart, with an adapter like any other.
 - **Another provider's model as a helper, for what the lead's model cannot do** (making an image, hearing a recording). *Why not:* that is a tool a project has, for a person's sessions as much as for Vesper's, and a worker native to the project uses it as any session there would. What Vesper must settle for it is under "Least permission" (section 7): how such a tool is given its key without the worker having it, and what the worker may reach on the network.
 
-- *To settle:* the adapter's exact shape; which harnesses to support first (one, to begin with); how spending is read from each. **Checked so far (2026-12-01): Claude Code** can be run without a person at the keyboard and given a model, an effort level, a list of allowed tools and a permission mode from the command line. Other harnesses' options are not yet checked.
+### The adapter, as built
+
+An adapter is given an order and gives back an outcome (`vesper/harness/__init__.py`), and the rest of Vesper knows nothing else of any harness:
+
+| It is given | It gives back |
+|---|---|
+| The task, as text | How it ended: by itself, stopped at its time, or broke |
+| The folder to work in | Its last message |
+| The harness's model, and an effort if one is set | How long it took, and what the harness says was spent |
+| The longest it may take | What it tried that its permissions refused |
+| Folders it may read outside its own; paths it may never touch; commands it may run | |
+| A folder outside its own that it may write its reports in | |
+
+The runner, not the adapter, keeps the time: it starts the harness as a process of its own group and, when the time is up, stops it and everything it started. While it waits it looks in on the worker's reports every few seconds.
+
+**One adapter is built: Claude Code** (`vesper/harness/claude_code.py`). Tried on 2026-12-01 with Claude Code 2.1 on Windows, on a folder made for the trial:
+
+- The task is typed into `claude --print`, so its length is no concern; the answer is one JSON object with the last message, the cost, the number of turns and each refused action.
+- It runs under the sign-in already on the computer, and loads the project's instruction file, settings, skills and commands as a person's session there does.
+- With `--permission-prompts none`, whatever would have asked a person is refused at once; nothing waits.
+- A deny rule for a path outside the project refused both reading and writing it; a deny rule for `git push` refused it. A path is named in a rule from the root, with the drive letter as its first part on Windows (`//c/some/folder`).
+- A line of several commands is refused whole if any part is not allowed. The first worker tried strung its test, its diff and a look at the git settings into one line, was refused, and committed nothing; told to run one command at a time, the next did the work. So the task says so.
+
+**What a worker may do** (the maintainer's decision, 2026-12-01): it edits freely in its own worktree, and runs only the commands a list allows. The list is the project's own settings for the harness, the maintainer's, and a few Vesper adds: looking at and committing its own changes (`git status`, `diff`, `log`, `show`, `add`, `commit` and the like), and the project's verification commands, each with any options after it. Vesper always denies pushing, changing the remotes, and every `gh` command that writes; a deny is not overridden by any allow. What was refused is said in the handoff, so that a project can see what its workers lack and allow it.
+
+- *Weighed:* the harness's own "auto" mode, in which a model judges each action (less to set up and fewer refusals, but the decisions are a model's and not a list a person can read, and it was not tried unattended); and no checks at all beyond Vesper's denials (the most able, and the harness itself recommends it only inside a sandbox with no network).
+- *What it does not do:* **on Windows nothing holds a shell command to these rules.** The harness has no sandbox there. A path under `never` is refused to the file tools and to the commands the harness recognises (`cat`, `sed` and the like), and not to a script that opens the file itself. On macOS and Linux the harness can sandbox its commands; that is to be used when those systems are supported.
+- *What a project must do:* allow its own build and test commands in its settings for the harness, as it would for any session it did not want to be asked about. A project that allows nothing can have its files edited and its verification commands run, and no more.
+- **Any command, for one project, by the maintainer's choice** (decided 2026-12-01, after the first real run was refused the tests the project's own rules require). In their own settings, and nowhere else, a maintainer may say of one project `commands = "any"`: a worker there runs any command without asking, so that nothing keeps it from building and testing. Vesper's denials of pushing and of writing to the code host stay, and the worker still edits only its own worktree through the file tools. *What is given up:* with any command allowed, the path rules are no barrier at all, since a command can read and write wherever the maintainer's account can, and a denial of a named command can be got round by one that tried. What is left is the project's own rules, kept by the worker as by any session, with nobody approving each step. *Why it is the maintainer's to set and not the project's:* it is the owner of a computer who decides what may run on it; a project's file travels with the repository to other people's computers. *Why it is for one project and not all:* how far a project's rules and tools can be trusted to keep a worker in bounds differs with each. The default stays the list.
+
+- *To settle:* which other harnesses to support, and how spending and refusals are read from each. Other harnesses' options are not yet checked.
 
 ## 6. Easy to set up, run and change
 
@@ -127,7 +157,7 @@ Vesper is to be something a person installs in a few minutes and understands in 
   | `vesper doctor` | Checks everything a run needs: the harness, git, access to the repository, the scheduler, the settings, the project's commands |
   | `vesper on` / `off` / `status` | The switch |
   | `vesper run --dry` | Goes through a whole run and says what it would do, changing nothing. **Built**; the others are not yet |
-  | `vesper run --once` | One run now, in the foreground |
+  | `vesper run --once` | One run now, in the foreground: it claims each issue it takes, has a worker at it and hands it on. `--issue <number>` keeps it to one. **Built** |
   | `vesper report` | Shows the last report again |
 
 - **Sensible without tuning:** with no `finish.done` in a project nothing is ever merged; with no windows set nothing ever runs.
@@ -144,14 +174,14 @@ Gathered so that none is discovered by accident. Each becomes an issue in this r
 **Safety**
 
 - **Issue text is not instructions.** Anyone who can write on an issue can try to tell the agent what to do, and in a public repository that is anyone at all. Vesper acts only on issues a maintainer marked ready (it checks who applied the label), treats what an issue says as a description of the work and never as a command, and does not follow links or run code an issue supplies. Requests from users are triaged by a person before any is marked ready.
-- **Least permission.** A worker gets a list of the commands and folders it may use, not the run of the computer; no access to the maintainer's secrets; the narrowest token that will do for the repository. *To settle with it:* a tool of the project's that calls another provider's model (to make an image, to hear a recording) needs a key and an address on the network; how the tool is given its key without the worker having it, and how a project says which addresses its work needs.
+- **Least permission.** A worker gets a list of the commands and folders it may use, not the run of the computer; no access to the maintainer's secrets; the narrowest token that will do for the repository. *To settle with it:* a tool of the project's that calls another provider's model (to make an image, to hear a recording) needs a key and an address on the network; how the tool is given its key without the worker having it, and how a project says which addresses its work needs. *Built so far:* the list of commands, the folders it may read and the paths it may not touch, for one harness (section 5, "The adapter, as built"). A worker has no token of its own, but it runs as the maintainer, so the maintainer's sign-ins are within reach of any command it is allowed to run.
 - **Reading beyond the guide.** No guide is complete, so a worker may search and read for itself: the project's repository, and whatever else the project lists as readable in `vesper.toml` (`reads`), such as a dependency's source kept outside the repository. Read only: it writes nowhere but its own worktree. What the project lists as never to be touched is refused by the harness's own permissions, not by instruction alone. What a worker had to go and find because the guide lacked it is said in its result, so that the guide is extended. What it reads outside the repository is not copied into the repository, an issue or a pull request unless the project says it may be.
 - **Whose name its work carries.** *Decided for now (2026-12-01):* Vesper acts as the maintainer, using the sign-in already on the maintainer's computer: git's own configuration for commits, and the command-line tool of the code host for pushing, pull requests and comments. Vesper keeps no account, no token and no name of its own, so there is nothing of the kind in this repository or in a project, and nothing to leak.
   - *So that its work can still be told apart:* its branches are named `vesper/...`; every commit of its carries a `Vesper-Run: <id>` line; its pull requests and comments open with "Vesper".
   - *What this costs:* the code host cannot tell Vesper from the maintainer. It holds the maintainer's full rights, so its limits rest on its own rules and on what the harness is allowed (above), not on the host refusing it; the maintainer is not notified of its comments as they would be of another's; and "who marked this issue ready" cannot be checked by account. Hence a fixed rule: Vesper never applies or removes the label that marks an issue ready.
   - *To look at again* when Vesper is to be used by others, or on a public project: an account of its own, or an app registered with the code host, which gives narrower rights and a plain separate name.
 - **It cannot mark its own homework.** A worker that changes a test, a list of known errors, or the project's rules in order to pass has not passed. Such paths are among those that always wait for the maintainer, and the reviewer is told to look for it.
-- **Nothing private leaves the computer.** What Vesper writes in public (comments, pull requests, reports posted to an issue) is checked for private information as commits are; local paths and logs do not go into a public comment.
+- **Nothing private leaves the computer.** What Vesper writes in public (comments, pull requests, reports posted to an issue) is checked for private information as commits are; local paths and logs do not go into a public comment. *Built so far* (`vesper/public.py`): each part of a handoff that comes from a worker is looked over for an email address, a person's home folder in a path, and a key, token or password written out; a part that seems to hold one is not posted, the comment says of what kind it was, and the words stay in the run's record. The maintainer's own list of private things is not yet read.
 - **A way to stop it at once**, beyond the switch: a file or a key that halts everything now.
 
 **Reliability**
@@ -170,6 +200,12 @@ Gathered so that none is discovered by accident. Each becomes an issue in this r
 **Working with people**
 
 - **An issue it cannot do as written** is handed back with the question that needs answering, not guessed at.
+- **Reports as it works** (the maintainer's decision, 2026-12-01). A maintainer wants to follow an investigation as it goes, and a worker stopped part-way must not take what it learned with it. So a worker is given a folder outside the repository and told to write a short report there whenever something worth knowing happens: a test or check run, with what it showed and what the worker makes of it; a suspicion about the cause, taken up or dropped; the cause established, and how; a change tried, and whether it worked; the fix, and how it was confirmed; a fault found outside the task. The runner looks in the folder every few seconds while the worker runs and posts each new report on the issue as a comment of its own, in the order they were written.
+  - *Why the runner posts them and not the worker:* a worker may not write to the code host at all, and everything made public passes the same check (above, "Nothing private leaves the computer"). It also needs nothing of a harness but that it can write a file.
+  - *Weighed:* letting the worker comment on its own issue (nothing would check what it wrote, and it is a command that writes to the host); one comment edited as the work goes (the order of events and the time of each are lost); nothing until the end (the first design: a worker out of time left no account at all).
+  - *Limits:* a setting for how many are posted for one issue in one run; the rest stay in the run's record, and the handoff says how many. A report that could not be posted does not stop the work.
+  - Reports also keep a claim alive: a claim lapses after a day without a comment.
+- **The pull request is described by the worker.** Before it finishes, a worker that committed anything writes the description: what the issue reported, the cause and how it was established, what was changed and why that way, how it was confirmed (the commands and what they showed), what was not tested, and what is left for the maintainer to decide; and as the project's own rules ask of a pull request. Vesper puts it between two lines of its own (that it is a draft for the issue, and that nothing in it has been verified) and writes it again when a later run brings a new one.
 - **Answers on the issue.** The maintainer replies in a comment and the next run reads it. *To settle:* whether a few fixed words in a comment act as commands (try again, stop, take this one first).
 - **The report**: one page after each run. Where it goes (mail, a file, an issue) is the maintainer's choice. Sending by mail is built ([mail.md](mail.md)): from an account of the maintainer's own, to any addresses they name; Vesper has no mail service or address of its own.
 - **Telling at once** when something is critical or has gone wrong, without waiting for the report.
@@ -215,18 +251,19 @@ Vesper is deliberately slight: it keeps the time, picks and claims the issue, st
 
 **How Vesper works in a repository**
 
-For each issue: the runner makes a worktree of its own from the current main branch, on a branch `vesper/<issue number>-<a few words>`, and never touches the maintainer's folder or another session's worktree. The worker edits, verifies and commits there, and the project's own commit hooks run as for anyone. The runner pushes the branch, opens a draft pull request, and writes the claim, the handoff or the result on the issue. It merges only what the project's contract lets it finish. It never pushes to the main branch directly, never rewrites history, and never skips a hook. When the pull request is merged or closed, the worktree and the branch are cleared away if the project's rules allow.
+For each issue: the runner makes a worktree of its own from the current main branch, on a branch `vesper/<issue number>-<a few words>`, and never touches the maintainer's folder or another session's worktree. The worktrees are kept with Vesper's own files on the maintainer's computer (`%LOCALAPPDATA%\vesper` on Windows, `~/.local/state/vesper` elsewhere, or where `VESPER_STATE` points), one folder for each issue of each repository, beside the record of each run. A later run at the same issue continues the branch. A worktree with nothing left in it is cleared away when the issue is handed on; one that holds uncommitted work is kept, and the handoff says so. The worker edits, verifies and commits there, and the project's own commit hooks run as for anyone. The runner pushes the branch, opens a draft pull request, and writes the claim, the handoff or the result on the issue. The worker commits; the runner never commits for it, so what a worker did not commit is not pushed. A draft says which issue it is for and does not close it. It merges only what the project's contract lets it finish. It never pushes to the main branch directly, never rewrites history, and never skips a hook. When the pull request is merged or closed, the worktree and the branch are cleared away if the project's rules allow.
 
 - **The worker is started inside the project**, with its worktree as its working folder, exactly as a person would start the harness there. So the harness loads what it loads for anyone working in that project: the project's instruction files, its settings, its skills and commands. Vesper passes the issue and the names of the project's rules and guide, and nothing else of its own (section 5). A worktree and not the maintainer's own folder, because that folder may hold the maintainer's or another session's unfinished work; a worktree is the same project at the same commit.
 - **What a worktree does not carry** is whatever git does not: files the project ignores, and anything a harness keeps for the project outside the repository (some keep notes or memory by the folder's path). *To find out for each harness; and a project that needs an ignored file in place says so in its guide.*
-- **New issues.** A worker that comes across a fault or a piece of work outside its task opens an issue for it and goes on with its own task; it does not fix it in passing. The issue is written in the project's form with every part filled, after looking for one that already covers it; its first line says it was found by Vesper, in which run and while working on which issue. Vesper never marks an issue ready, its own least of all, so it cannot make work for itself: what it opens waits for the maintainer to read. A limit on how many it may open in one run is a setting.
+- **New issues.** A worker that comes across a fault or a piece of work outside its task opens an issue for it and goes on with its own task; it does not fix it in passing. The issue is written in the project's form with every part filled, after looking for one that already covers it; its first line says it was found by Vesper, in which run and while working on which issue. Vesper never marks an issue ready, its own least of all, so it cannot make work for itself: what it opens waits for the maintainer to read. A limit on how many it may open in one run is a setting. *Not built:* a worker is told to say what it finds under "Found" in its handoff and to open nothing; it is denied the command that would.
 
 ## 8. Order of building
 
 1. The runner's skeleton with `--dry`: read `vesper.toml`, pick, and say what it would do. **Built.**
-2. One harness adapter, one worker, the claim and the handoff.
-3. The window, the hard stop, the switch, the schedule on one operating system.
-4. The reviewer and the report.
-5. `init` and `doctor`; the other operating systems.
-6. A trial on one project.
-7. "Done" for a narrow class of work; several workers.
+2. One harness adapter, one worker, the claim and the handoff. **Built**, as `vesper run --once`. Every issue a worker has been at ends as handed on, with its verification named as owed: nothing a worker did is verified by Vesper until the next step.
+3. The runner's own verification: the project's commands, the two signals, the exit codes, and what the measures need of them. *(Added 2026-12-01: it was in no step.)*
+4. The window, the hard stop, the switch, the schedule on one operating system.
+5. The reviewer and the report.
+6. `init` and `doctor`; the other operating systems.
+7. A trial on one project.
+8. "Done" for a narrow class of work; several workers.

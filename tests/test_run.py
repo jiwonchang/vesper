@@ -110,10 +110,16 @@ class Command(WithFolder):
         return code, out.getvalue() + err.getvalue()
 
     def test_what_is_not_built_says_so(self):
-        for arguments in (("doctor",), ("run",), ("run", "--once")):
+        code, said = self.call("doctor")
+        self.assertEqual(code, 2)
+        self.assertIn("is not built yet", said)
+
+    def test_a_run_must_be_asked_for_as_dry_or_as_real(self):
+        # Neither of these may start anything: a test never begins a real run.
+        for arguments in (("run",), ("run", "--dry", "--once")):
             code, said = self.call(*arguments)
             self.assertEqual(code, 2, arguments)
-            self.assertIn("is not built yet", said)
+            self.assertIn("say which", said)
 
     def test_a_folder_that_is_no_project(self):
         code, said = self.call("run", "--dry", "--project", str(self.folder / "nowhere"))
