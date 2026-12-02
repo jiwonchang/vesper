@@ -37,6 +37,7 @@ runs-before-handing-back = 3    # [a project may set this]
 stop-new-work-before-end = "20m"
 claim-lapses-after = "24h"
 minutes-per-issue = 90
+notes-per-issue = 30            # what a worker reports as it works, posted on the issue; more than this stay on the computer
 new-issues-per-run = 5          # faults and work found outside the task  [a project may set this]
 
 # --- What is finished without the maintainer -------------------------------------------------

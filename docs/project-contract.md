@@ -2,7 +2,7 @@
 
 Vesper is general; a project is particular. This page is everything the two have to agree on, and it is deliberately small. Whatever is not here is the project's own business.
 
-**Status: partly built.** Vesper reads `vesper.toml`, checks issues for their parts (part 5), writes the claim, the "not taken" and the handoff (part 4), and sets the two signals of part 2 for a worker. It does not yet run a project's verification itself, so nothing reads the answers of part 3, and no result is written. The contract will change as the runner is built and first used; the number at the top of the file says which form a project wrote for.
+**Status: partly built.** Vesper reads `vesper.toml`, checks issues for their parts (part 5), writes the claim, the "not taken", a worker's reports and the handoff (part 4), and sets the two signals of part 2 for a worker. It does not yet run a project's verification itself, so nothing reads the answers of part 3, and no result is written. The contract will change as the runner is built and first used; the number at the top of the file says which form a project wrote for.
 
 There are six parts: the settings file, the two directions of signals, the comments Vesper writes, what an issue must say, and the working guide a project keeps.
 
@@ -123,12 +123,20 @@ The difference between 1 and the rest matters most: a test that could not run sa
 
 ## 4. What is written on an issue
 
-Three comments have a fixed first line, so that the next run, a person, or another tool can find them.
+Each comment Vesper writes has a fixed first line, so that the next run, a person, or another tool can find it.
 
 **The claim**, when work starts:
 
 ```
 **Vesper: claimed** at <time>, run <id>. Branch `<branch>`.
+```
+
+**A report**, as often as a worker has something to say while it works:
+
+```
+**Vesper: note** at <time>, run <id>.
+
+<the worker's own words: a test and what it showed, a suspicion, the cause, a change tried, the fix and how it was confirmed, a fault found outside the task>
 ```
 
 **The handoff**, when a run ends with the work unfinished (and, until Vesper verifies work itself, whenever a worker has been at an issue):
@@ -167,7 +175,7 @@ The lines from "Nothing else broken" to "Cost" are Vesper's measures of its own 
 
 A claim with no later comment for a day has lapsed, and the issue may be taken again. A handoff lets go of the claim: the claimed label comes off with it, and the issue may be taken by the next run whether or not it did.
 
-**A draft pull request** is opened by Vesper as soon as a worker has committed anything. It begins `**Vesper: draft** for #<n>, run <id>.`, is titled `Vesper: <the issue's title>`, and does not close the issue.
+**A draft pull request** is opened by Vesper as soon as a worker has committed anything. It is titled `Vesper: <the issue's title>`, begins `**Vesper: draft** for #<n>, run <id>.`, then holds the worker's own description of the change (what was reported, the cause, the change, how it was confirmed, what was not tested), and ends by saying that it does not close the issue and that nothing in it has been verified. A later run's description replaces an earlier one's.
 
 Vesper counts a comment as its own only if it has one of these first lines **and** was written by the account Vesper acts under. The same words typed by anybody else are an ordinary comment.
 

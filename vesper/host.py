@@ -100,6 +100,9 @@ class GitHub:
             raise VesperError("`gh pr create` did not say which pull request it opened.")
         return int(last)
 
+    def describe(self, pull_request: int, body: str) -> None:
+        self._gh_text("pr", "edit", str(pull_request), "--body-file", "-", said_in=body)
+
     # --- what only reads -------------------------------------------------------------------
 
     def repository(self) -> Repository:

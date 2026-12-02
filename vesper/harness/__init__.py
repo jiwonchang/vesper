@@ -30,6 +30,7 @@ class Order:
     reads: tuple[str, ...] = ()     # folders outside `folder` it may read, and only read
     never: tuple[str, ...] = ()     # paths it may not touch at all
     may_run: tuple[str, ...] = ()   # commands it may run, each with any options after it
+    notes: Path | None = None       # a folder outside `folder` it may also write in: its notes as it works
     env: dict = field(default_factory=dict)   # added to the environment it is started in
 
 
@@ -57,16 +58,22 @@ class Adapter:
     def read(self, how: str, seconds: float, code: int | None, out: str, err: str) -> Outcome:
         raise NotImplementedError
 
-    def start(self, order: Order, run=None) -> Outcome:
+    def start(self, order: Order, look_in=None, run=None) -> Outcome:
+        """`look_in` is called every little while as the harness works, and once more at its end."""
         argv, typed = self.command(order)
-        how, seconds, code, out, err = (run or run_until)(argv, typed, order.folder, order.longest, order.env)
+        how, seconds, code, out, err = (run or run_until)(argv, typed, order.folder, order.longest, order.env,
+                                                          look_in)
         return self.read(how, seconds, code, out, err)
 
 
+LOOK_IN_EVERY = 15.0     # seconds
+
+
 def run_until(argv: list[str], typed: str | None, folder: Path, longest: timedelta,
-              env: dict | None = None) -> tuple[str, float, int | None, str, str]:
+              env: dict | None = None, look_in=None) -> tuple[str, float, int | None, str, str]:
     """Runs the command to its end, or stops it and everything it started when its time is
-    up. Nothing of it is left running afterwards: the maintainer may want the computer."""
+    up. Nothing of it is left running afterwards: the maintainer may want the computer.
+    While it runs, `look_in` is called every little while."""
     started = time.monotonic()
     own_group = ({"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if sys.platform == "win32"
                  else {"start_new_session": True})
@@ -77,12 +84,20 @@ def run_until(argv: list[str], typed: str | None, folder: Path, longest: timedel
     except FileNotFoundError:
         raise VesperError(f"The `{argv[0]}` command was not found.") from None
     try:
-        out, err = process.communicate(typed, timeout=longest.total_seconds())
-        return ENDED, time.monotonic() - started, process.returncode, out, err
-    except subprocess.TimeoutExpired:
-        stop_tree(process)
-        out, err = process.communicate()
-        return OUT_OF_TIME, time.monotonic() - started, None, out, err
+        while True:
+            left = longest.total_seconds() - (time.monotonic() - started)
+            if left <= 0:
+                stop_tree(process)
+                out, err = process.communicate()
+                return OUT_OF_TIME, time.monotonic() - started, None, out, err
+            try:
+                # Asking again after a wait that ran out loses nothing of what was said meanwhile.
+                out, err = process.communicate(typed, timeout=min(left, LOOK_IN_EVERY))
+                return ENDED, time.monotonic() - started, process.returncode, out, err
+            except subprocess.TimeoutExpired:
+                typed = None
+                if look_in:
+                    look_in()
     except BaseException:
         # Vesper itself is being stopped (a key, a signal): the worker goes with it.
         stop_tree(process)

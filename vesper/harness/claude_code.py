@@ -47,6 +47,8 @@ def permissions(order: Order) -> dict:
     for folder in order.reads:
         allow.append(f"Read({rule_path(folder)}/**)")
         deny.append(f"Edit({rule_path(folder)}/**)")
+    if order.notes:
+        allow += [f"Read({rule_path(str(order.notes))}/**)", f"Edit({rule_path(str(order.notes))}/**)"]
     for path in order.never:
         for tool in ("Read", "Edit"):
             deny += [f"{tool}({rule_path(path)})", f"{tool}({rule_path(path)}/**)"]

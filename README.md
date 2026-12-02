@@ -4,7 +4,7 @@ An agent that works through a repository's backlog while its maintainer is away.
 
 Vesper starts on a schedule, on the maintainer's own computer, and takes up the issues that have been marked for it: features to build, improvements and changes to make, requests to answer, faults to fix, things to measure or read up. It does each in a branch of its own, verifies it, has it reviewed, and reports. When the maintainer comes back there is a report of what was done, what is waiting for a look or a decision, and what was handed on unfinished.
 
-**Status: pre-alpha. Designed, and the first two steps built.** `vesper run --dry` says what a run on a project would do and changes nothing. `vesper run --once` does one run now: it claims each issue it takes, starts one worker on it inside the project, pushes what the worker committed, opens a draft pull request and writes a handoff on the issue. Nothing yet verifies or reviews the work, merges anything, or runs by a schedule. The design in full is [docs/design.md](docs/design.md).
+**Status: pre-alpha. Designed, and the first two steps built.** `vesper run --dry` says what a run on a project would do and changes nothing. `vesper run --once` does one run now: it claims each issue it takes, starts one worker on it inside the project, posts the worker's reports on the issue as it works, pushes what the worker committed, opens a draft pull request with the worker's description of the change, and writes a handoff on the issue. Nothing yet verifies or reviews the work, merges anything, or runs by a schedule. The design in full is [docs/design.md](docs/design.md).
 
 ## What it is for
 

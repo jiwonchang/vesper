@@ -138,7 +138,7 @@ def load(project: Path, env: dict | None = None) -> Contract:
         "new-issues-per-run": limits_table.whole("new-issues-per-run"),
     }
     limits_table.close({key: _NOT_A_PROJECTS for key in
-                        ("stop-new-work-before-end", "claim-lapses-after", "minutes-per-issue")})
+                        ("stop-new-work-before-end", "claim-lapses-after", "minutes-per-issue", "notes-per-issue")})
 
     changelog = top.text("changelog")
     top.close({**PERSONAL, **{key: _NOT_A_PROJECTS for key in

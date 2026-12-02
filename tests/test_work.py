@@ -4,6 +4,7 @@ host that remembers what was written to it, and a made-up worker. Nothing leaves
 import os
 import subprocess
 import tempfile
+import time
 import unittest
 from datetime import timedelta
 from pathlib import Path
@@ -70,6 +71,9 @@ class WritingHost:
         self.pull_requests[branch] = 70 + len(self.pull_requests)
         return self.pull_requests[branch]
 
+    def describe(self, pull_request, body):
+        self.written.append(("described", pull_request, body))
+
     def comments(self, number):
         return [entry[2] for entry in self.written if entry[0] == "comment" and entry[1] == number]
 
@@ -78,12 +82,20 @@ class Worker(Adapter):
     """A worker that does as the test says and no more."""
     name = "made-up"
 
-    def __init__(self, final=ANSWER, commit=True, leave=False, how=ENDED, refused=()):
+    def __init__(self, final=ANSWER, commit=True, leave=False, how=ENDED, refused=(), reports=(), description=None):
         self.final, self.commit, self.leave, self.how, self.refused = final, commit, leave, how, refused
+        self.reports, self.description = reports, description
         self.orders = []
 
-    def start(self, order, run=None):
+    def start(self, order, look_in=None, run=None):
         self.orders.append(order)
+        for name, said in self.reports:
+            (order.notes / name).write_text(said, encoding="utf-8")
+            old = time.time() - 60
+            os.utime(order.notes / name, (old, old))
+            look_in()
+        if self.description:
+            (order.notes / task.DESCRIPTION).write_text(self.description, encoding="utf-8")
         if self.commit:
             (order.folder / "total.py").write_text(f"total = 41  # {len(self.orders)}\n", encoding="utf-8")
             git(order.folder, "add", "total.py")
@@ -94,7 +106,9 @@ class Worker(Adapter):
                        refused=tuple(self.refused), said="it fell over" if self.how == BROKE else "")
 
 
-class Work(unittest.TestCase):
+class WithProject(unittest.TestCase):
+    """A project with a host of its own on disk, and somewhere for Vesper to keep its things."""
+
     def setUp(self):
         folder = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         self.addCleanup(folder.cleanup)
@@ -128,6 +142,8 @@ class Work(unittest.TestCase):
     def on_origin(self, branch):
         return git(self.project, "ls-remote", "--heads", str(self.origin), branch) != ""
 
+
+class Work(WithProject):
     def test_claims_works_pushes_and_hands_on(self):
         host, worker = WritingHost([issue(4, title="Fix the total")]), Worker(refused=["Bash: make deploy"])
         [result] = self.once(host, worker)

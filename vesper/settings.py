@@ -67,6 +67,7 @@ class Limits:
     stop_new_work_before_end: timedelta
     claim_lapses_after: timedelta
     minutes_per_issue: int
+    notes_per_issue: int
     new_issues_per_run: int
 
 
@@ -198,6 +199,7 @@ def _read(data: dict, problems: Problems, whole: bool, personal_allowed: bool) -
         limits_table.span("stop-new-work-before-end", required=whole),
         limits_table.span("claim-lapses-after", required=whole),
         limits_table.whole("minutes-per-issue", required=whole, least=1),
+        limits_table.whole("notes-per-issue", required=whole),
         limits_table.whole("new-issues-per-run", required=whole),
     )
     limits_table.close()
